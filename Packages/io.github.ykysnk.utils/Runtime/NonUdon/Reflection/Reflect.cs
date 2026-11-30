@@ -222,7 +222,7 @@ namespace io.github.ykysnk.utils.NonUdon.Reflection
         private readonly string _name;
         private readonly object?[] _arguments;
         private readonly MethodInfo? _method;
-        private readonly Func<object, object?[], object?>? _invoker;
+        private readonly Func<object?, object?[], object?>? _invoker;
 
         internal MethodAccess(object? target, Type type, string name, object?[] arguments)
         {

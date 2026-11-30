@@ -121,7 +121,7 @@ public static class ReflectionUtils
     /// </remarks>
     public static Type? FindType(string? typeName)
     {
-        if (string.IsNullOrEmpty(typeName)) return null;
+        if (typeName is not { Length: > 0 }) return null;
         if (TypeCache.TryGetValue(typeName, out var cached)) return cached;
 
         var type = Type.GetType(typeName);

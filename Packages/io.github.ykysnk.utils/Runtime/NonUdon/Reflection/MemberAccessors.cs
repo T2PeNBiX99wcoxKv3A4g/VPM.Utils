@@ -24,7 +24,7 @@ namespace io.github.ykysnk.utils.NonUdon.Reflection
         private static readonly ConcurrentDictionary<FieldInfo, Action<object, object?>?> FieldSetters = new();
         private static readonly ConcurrentDictionary<PropertyInfo, Func<object, object?>?> PropertyGetters = new();
         private static readonly ConcurrentDictionary<PropertyInfo, Action<object, object?>?> PropertySetters = new();
-        private static readonly ConcurrentDictionary<MethodInfo, Func<object, object?[], object?>?> MethodInvokers = new();
+        private static readonly ConcurrentDictionary<MethodInfo, Func<object?, object?[], object?>?> MethodInvokers = new();
 
         internal static FieldInfo? FindField(Type type, string name) =>
             Fields.GetOrAdd((type, name), key =>
@@ -66,7 +66,7 @@ namespace io.github.ykysnk.utils.NonUdon.Reflection
         internal static Action<object, object?>? GetPropertySetter(PropertyInfo property) =>
             PropertySetters.GetOrAdd(property, BuildPropertySetter);
 
-        internal static Func<object, object?[], object?>? GetMethodInvoker(MethodInfo method) =>
+        internal static Func<object?, object?[], object?>? GetMethodInvoker(MethodInfo method) =>
             MethodInvokers.GetOrAdd(method, BuildMethodInvoker);
 
         internal static MissingFieldException MissingField(Type type, string name) =>
@@ -246,7 +246,7 @@ namespace io.github.ykysnk.utils.NonUdon.Reflection
             }
         }
 
-        private static Func<object, object?[], object?>? BuildMethodInvoker(MethodInfo method)
+        private static Func<object?, object?[], object?>? BuildMethodInvoker(MethodInfo method)
         {
             try
             {
@@ -269,7 +269,7 @@ namespace io.github.ykysnk.utils.NonUdon.Reflection
                     ? Expression.Block(call, Expression.Constant(null, typeof(object)))
                     : Expression.Convert(call, typeof(object));
 
-                return Expression.Lambda<Func<object, object?[], object?>>(body, instance, arguments).Compile();
+                return Expression.Lambda<Func<object?, object?[], object?>>(body, instance, arguments).Compile();
             }
             catch (Exception)
             {
