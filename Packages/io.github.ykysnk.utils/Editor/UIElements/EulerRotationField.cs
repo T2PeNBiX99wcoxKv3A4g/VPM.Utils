@@ -87,7 +87,7 @@ namespace io.github.ykysnk.utils.Editor.UIElements
         {
             if (_editing || _applying > 0) return;
 
-            var hint = FindHint()?.vector3Value ?? rotation.eulerAngles;
+            var hint = FindHint()?.vector3Value ?? EulerRotation.Signed(rotation.eulerAngles);
             var shown = EulerRotation.Shown(rotation, hint).Clean();
             if (EulerRotation.IsSame(value, shown)) return;
 
@@ -139,7 +139,7 @@ namespace io.github.ykysnk.utils.Editor.UIElements
             var rotation = FindRotation();
             if (rotation == null) return;
 
-            var hint = FindHint()?.vector3Value ?? rotation.quaternionValue.eulerAngles;
+            var hint = FindHint()?.vector3Value ?? EulerRotation.Signed(rotation.quaternionValue.eulerAngles);
             var shown = EulerRotation.Shown(rotation.quaternionValue, hint).Clean();
             if (!force && EulerRotation.IsSame(value, shown)) return;
 

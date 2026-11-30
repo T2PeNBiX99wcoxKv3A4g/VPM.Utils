@@ -26,9 +26,23 @@ namespace io.github.ykysnk.utils.Editor
         public static bool IsSame(Vector3 euler, Quaternion rotation) =>
             Mathf.Abs(Quaternion.Dot(Quaternion.Euler(euler), rotation)) > SameRotationTolerance;
 
-        /// <summary>The angles to show: the hint while it still describes the rotation, otherwise the quaternion's.</summary>
+        /// <summary>
+        ///     The angles to show: the hint while it still describes the rotation, otherwise the quaternion's, mapped
+        ///     into -180..180 so a derived angle reads like the local one instead of as 341.5 for -18.5.
+        /// </summary>
         public static Vector3 Shown(Quaternion rotation, Vector3 hint) =>
-            IsSame(hint, rotation) ? hint : rotation.eulerAngles;
+            IsSame(hint, rotation) ? hint : Signed(rotation.eulerAngles);
+
+        /// <summary>Maps the angles into -180..180. A half turn keeps its positive sign, so it reads as 180.</summary>
+        public static Vector3 Signed(Vector3 euler) =>
+            new(Signed(euler.x), Signed(euler.y), Signed(euler.z));
+
+        /// <summary>Maps one angle into -180..180. A half turn keeps its positive sign, so it reads as 180.</summary>
+        public static float Signed(float value)
+        {
+            var signed = Mathf.Repeat(value + 180f, 360f) - 180f;
+            return Mathf.Approximately(signed, -180f) ? 180f : signed;
+        }
 
         /// <summary>
         ///     Writes local Euler angles and the hint that remembers them, so the numbers stay on screen. The caller
@@ -46,12 +60,12 @@ namespace io.github.ykysnk.utils.Editor
             ApplyChanged(transform.eulerAngles, euler, v =>
             {
                 transform.eulerAngles = v;
-                WriteHint(transform, transform.localEulerAngles);
+                WriteHint(transform, Signed(transform.localEulerAngles));
             });
         }
 
         /// <summary>Lets the hint follow the current local rotation, after a rotation was applied as a quaternion.</summary>
-        public static void RefreshHint(Transform transform) => WriteHint(transform, transform.localEulerAngles);
+        public static void RefreshHint(Transform transform) => WriteHint(transform, Signed(transform.localEulerAngles));
 
         /// <summary>
         ///     The hint only has a SerializedProperty API. The transform's undo state is recorded by the caller before
