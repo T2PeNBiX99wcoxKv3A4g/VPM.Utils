@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.10.4..1.11.0) - 2026-11-30
+
+### ⛰️  Features
+
+- Add the vector field with row actions and the Euler rotation field - ([82326e6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/82326e6f84cf7bcacb323e346c1d380f4366db9a))
+
+### 🐛 Bug Fixes
+
+- Invoke a static method with a null instance and guard a null type name - ([ef2f83f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/ef2f83f03333a711f2d2c94af5948faf19a55b44))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump version to 1.11.0 - ([30cc599](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/30cc5995a6c1d0667ad501f656a580affbb5c6c0))
+- Add the meta of the new binding helper and refresh the duplicated guids - ([44bea55](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/44bea55cd3472aeb0498dd2ab211b9bab016250c))
+
+### Action
+
+- Update `CHANGELOG.md` - ([0aa01ad](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/0aa01ad5fbd4344c1aee413bfef9c79e6818bcd0))
+
+
 ## [1.10.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.10.3..1.10.4) - 2026-11-27
 
 ### 📚 Documentation
