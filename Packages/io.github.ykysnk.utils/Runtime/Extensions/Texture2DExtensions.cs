@@ -45,6 +45,9 @@ namespace io.github.ykysnk.utils.Extensions
             result.Apply();
             RenderTexture.active = null;
             rt.Release();
+#if UNITY_EDITOR
+            DestroyTemporary(rt);
+#endif
 
             return result;
         }
@@ -246,6 +249,9 @@ namespace io.github.ykysnk.utils.Extensions
             RenderTexture.active = null;
             rt.Release();
             boundsBuffer.Release();
+#if UNITY_EDITOR
+            DestroyTemporary(rt);
+#endif
 
             return result;
         }
@@ -258,6 +264,16 @@ namespace io.github.ykysnk.utils.Extensions
         private static ComputeShader TrimShader => _trimShader = _trimShader ??
                                                                  AssetDatabase.LoadAssetAtPath<ComputeShader>(
                                                                      AssetDatabase.GUIDToAssetPath(TrimShaderGuid));
+
+        /// <summary>
+        ///     Frees a RenderTexture this file created. Release only frees the GPU side, so without this the object itself
+        ///     stays alive; in the editor that adds up for every call, since nothing else collects it.
+        /// </summary>
+        private static void DestroyTemporary(UnityEngine.Object obj)
+        {
+            if (obj == null) return;
+            UnityEngine.Object.DestroyImmediate(obj);
+        }
 #endif
     }
 }
