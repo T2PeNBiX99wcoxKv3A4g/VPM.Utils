@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.0..1.11.1) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- Show derived Euler angles in the -180..180 range - ([2200f8c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/2200f8ceed9aaa71243d08b6c3223a7eee559bea))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump the package to 1.11.1 - ([9c93dbe](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/9c93dbe04efc38b1c3ed36183662bf279fe20516))
+
+### Action
+
+- Update `CHANGELOG.md` - ([69caafa](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/69caafa010b9ce3f92037bbc7e7d6a1eb1a0a3aa))
+
+
 ## [1.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.10.4..1.11.0) - 2026-11-30
 
 ### ⛰️  Features
