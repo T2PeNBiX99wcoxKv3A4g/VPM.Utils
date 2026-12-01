@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.1..1.11.2) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(runtime)* Free the temporary RenderTexture the GPU scale and trim make - ([ae0c8d3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/ae0c8d347f64331eb49b4d91e716ca93c3dcae21))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump the package to 1.11.2 - ([dab7466](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/dab7466c91999a76d2cfcd5601f26b8de58360f3))
+
+### Action
+
+- Update `CHANGELOG.md` - ([15e49b2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/15e49b2f657941f589e151be14b65eb5c914d788))
+
+
 ## [1.11.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.0..1.11.1) - 2026-12-01
 
 ### 🐛 Bug Fixes
