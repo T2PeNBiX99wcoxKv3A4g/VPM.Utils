@@ -16,6 +16,7 @@ public static class Wrapper
     /// <param name="source">The items to copy, in enumeration order; null throws while the backing list is created.</param>
     /// <returns>A new wrapper that owns its own list.</returns>
     public static ListWrapper<T> Create<T>(IEnumerable<T> source) => new(source);
+
     /// <summary>Copies the pairs of <paramref name="source" /> into a <see cref="DictionaryWrapper{TKey,TValue}" />.</summary>
     /// <param name="source">The pairs to copy; keys and values are captured in enumeration order.</param>
     /// <returns>A new wrapper whose two lists stay aligned with each other.</returns>

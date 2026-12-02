@@ -1,6 +1,7 @@
 using System;
 using JetBrains.Annotations;
 using UnityEngine;
+using Object = UnityEngine.Object;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -269,10 +270,10 @@ namespace io.github.ykysnk.utils.Extensions
         ///     Frees a RenderTexture this file created. Release only frees the GPU side, so without this the object itself
         ///     stays alive; in the editor that adds up for every call, since nothing else collects it.
         /// </summary>
-        private static void DestroyTemporary(UnityEngine.Object obj)
+        private static void DestroyTemporary(Object obj)
         {
             if (obj == null) return;
-            UnityEngine.Object.DestroyImmediate(obj);
+            Object.DestroyImmediate(obj);
         }
 #endif
     }

@@ -35,6 +35,13 @@ namespace io.github.ykysnk.utils.Editor.Patches
             }
         }
 
+        private static IEnumerable<Type> PatchLoaderTypes => AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(x => x.GetCustomAttributes(typeof(ExportsPatchLoader), false)).Select(x =>
+                ((ExportsPatchLoader)x).Type).Where(x => typeof(IPatchLoader).IsAssignableFrom(x));
+
+        private static IEnumerable<IPatchLoader> PatchLoaders =>
+            PatchLoaderTypes.Select(ReflectionUtils.Instantiate<IPatchLoader>).Where(x => x != null)!;
+
         private static void Load(IPatchLoader loader)
         {
             var harmony = new Harmony(loader.QualifiedName);
@@ -62,12 +69,5 @@ namespace io.github.ykysnk.utils.Editor.Patches
                 .OnFailure(e => Utils.LogError(nameof(PatchCore),
                     $"Failed to unpatch loader ({loader.DisplayName}): {e.Message}\n{e.StackTrace}"));
         }
-
-        private static IEnumerable<Type> PatchLoaderTypes => AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(x => x.GetCustomAttributes(typeof(ExportsPatchLoader), false)).Select(x =>
-                ((ExportsPatchLoader)x).Type).Where(x => typeof(IPatchLoader).IsAssignableFrom(x));
-
-        private static IEnumerable<IPatchLoader> PatchLoaders =>
-            PatchLoaderTypes.Select(ReflectionUtils.Instantiate<IPatchLoader>).Where(x => x != null)!;
     }
 }

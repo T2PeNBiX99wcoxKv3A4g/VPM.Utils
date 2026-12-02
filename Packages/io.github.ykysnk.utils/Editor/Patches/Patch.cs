@@ -20,16 +20,20 @@ namespace io.github.ykysnk.utils.Editor.Patches
     {
         /// <summary>Stable identity of the group, used when reporting the patches it applies.</summary>
         string QualifiedName { get; }
+
         /// <summary>Short name of the group, used as the prefix of every log entry it writes.</summary>
         string DisplayName { get; }
+
         /// <summary>Whether the group should be applied; a disabled group is skipped without touching Harmony.</summary>
         bool Enabled { get; }
+
         /// <summary>The Harmony instance that owns this group's patches, assigned by the loader before it runs.</summary>
         Harmony? ThisHarmony { get; internal set; }
 
         /// <summary>Applies the patches this group declares itself; it runs before the nested patch methods.</summary>
         /// <param name="harmony">The Harmony instance that receives the patches.</param>
         void Execute(Harmony harmony);
+
         /// <summary>
         ///     Applies the whole group: calls <see cref="Execute" /> and then every nested
         ///     <see cref="PatchMethod{T}" /> and <see cref="ReversePatchMethod{T}" />. Returns immediately when
@@ -57,8 +61,10 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instance when it applies the group.
         /// </summary>
         public static T Instance => InstanceInternal.Value;
+
         /// <summary>The patch group type; its nested types are the patches applied by <see cref="Run" />.</summary>
         public static Type ThisType { get; } = typeof(T);
+
         /// <summary>The Harmony instance of the owning loader, or <see langword="null" /> before it is assigned.</summary>
         protected Harmony? ThisHarmony { get; set; }
 
@@ -79,6 +85,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void Log(object? message) => Utils.Log(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -90,6 +97,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogWarning(object? message) => Utils.LogWarning(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -101,6 +109,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogError(object? message) => Utils.LogError(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -132,8 +141,10 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
         /// <summary>Unique name of the group; it defaults to the full type name, or the short name if there is none.</summary>
         public virtual string QualifiedName { get; } = ThisType.FullName ?? ThisType.Name;
+
         /// <summary>Short name of the group, used as the log prefix; it defaults to the type name.</summary>
         public virtual string DisplayName { get; } = ThisType.Name;
+
         /// <summary>Whether the group is applied; it is enabled by default.</summary>
         public virtual bool Enabled { get; } = true;
 
@@ -146,11 +157,14 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
         /// <inheritdoc />
         void IPatch.Execute(Harmony harmony) => Execute(harmony);
+
         /// <inheritdoc />
         void IPatch.Run(Harmony harmony) => Run(harmony);
+
         /// <summary>Logs a message prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void Log2(object? message) => Utils.Log(ThisType.Name, message);
+
         /// <summary>Logs a message prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         /// <param name="context">
@@ -158,6 +172,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instead of the calling script.
         /// </param>
         public static void Log2(object? message, Object context) => Utils.Log(ThisType.Name, message, context);
+
         /// <summary>Logs a warning prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void LogWarning2(object? message) => Utils.LogWarning(ThisType.Name, message);
@@ -174,6 +189,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs an error prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void LogError2(object? message) => Utils.LogError(ThisType.Name, message);
+
         /// <summary>Logs an error prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         /// <param name="context">

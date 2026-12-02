@@ -14,8 +14,10 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
 {
     /// <summary>Whether the X component is set.</summary>
     public bool x;
+
     /// <summary>Whether the Y component is set.</summary>
     public bool y;
+
     /// <summary>Whether the Z component is set.</summary>
     public bool z;
 
@@ -55,6 +57,7 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
     /// <summary>Sets the bits of <paramref name="flag" /> and leaves the other components untouched.</summary>
     /// <param name="flag">The component or components to turn on.</param>
     public void AddFlag(Flag flag) => Flags |= (int)flag;
+
     /// <summary>Sets the bits covered by <paramref name="flags" /> and leaves the other components untouched.</summary>
     /// <param name="flags">The components to turn on; an empty array changes nothing.</param>
     public void AddFlags(params Flag[] flags) => Flags |= flags.Aggregate(0, (current, flag) => current | (int)flag);
@@ -71,6 +74,7 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
     /// <summary>Replaces the whole mask with <paramref name="flag" />, so it behaves like an assignment.</summary>
     /// <param name="flag">The complete mask to store; components it does not name are cleared.</param>
     public void SetFlag(Flag flag) => Flags = (int)flag;
+
     /// <summary>Replaces the whole mask with the union of <paramref name="flags" />.</summary>
     /// <param name="flags">The complete set of components to keep; an empty array clears all three.</param>
     public void SetFlags(params Flag[] flags) => Flags = flags.Aggregate(0, (current, flag) => current | (int)flag);
@@ -100,15 +104,18 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
     /// <summary>Assigns the X component only.</summary>
     /// <param name="value">The new X value.</param>
     public void SetX(bool value) => x = value;
+
     /// <summary>Assigns the Y component only.</summary>
     /// <param name="value">The new Y value.</param>
     public void SetY(bool value) => y = value;
+
     /// <summary>Assigns the Z component only.</summary>
     /// <param name="value">The new Z value.</param>
     public void SetZ(bool value) => z = value;
 
     /// <summary>Sets all three components, the same as <see cref="SetAll" /> with <c>true</c>.</summary>
     public void SetTrue() => SetAll(true);
+
     /// <summary>Clears all three components, the same as <see cref="SetAll" /> with <c>false</c>.</summary>
     public void SetFalse() => SetAll(false);
 
@@ -162,12 +169,16 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
     {
         /// <summary>The X component.</summary>
         X = 1 << 0,
+
         /// <summary>The Y component.</summary>
         Y = 1 << 1,
+
         /// <summary>The Z component.</summary>
         Z = 1 << 2,
+
         /// <summary>No component.</summary>
         None = 0,
+
         /// <summary>X, Y and Z together.</summary>
         All = X | Y | Z
     }
@@ -176,10 +187,12 @@ public struct BooleanVector3 : IEquatable<BooleanVector3>
     /// <param name="other">The vector to compare against.</param>
     /// <returns><see langword="true" /> when all three components are equal.</returns>
     public bool Equals(BooleanVector3 other) => x == other.x && y == other.y && z == other.z;
+
     /// <summary>Whether <paramref name="obj" /> is a <see cref="BooleanVector3" /> with the same three components.</summary>
     /// <param name="obj">The instance to compare; any other type returns <see langword="false" />.</param>
     /// <returns><see langword="true" /> when <paramref name="obj" /> is a vector with equal components.</returns>
     public override bool Equals(object? obj) => obj is BooleanVector3 other && Equals(other);
+
     /// <summary>Hash code built from the three components.</summary>
     /// <returns>A hash consistent with <see cref="Equals(BooleanVector3)" />.</returns>
     public override int GetHashCode() => HashCode.Combine(x, y, z);

@@ -19,16 +19,20 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     remove its patches again.
         /// </summary>
         string QualifiedName { get; }
+
         /// <summary>Short name of the loader, used in log entries and error reports.</summary>
         string DisplayName { get; }
+
         /// <summary>Whether the loader runs at all; a disabled loader is never loaded and never unloaded.</summary>
         bool Enabled { get; }
+
         /// <summary>The Harmony instance created for this loader, assigned before <see cref="Load" /> is called.</summary>
         Harmony? ThisHarmony { get; internal set; }
 
         /// <summary>Applies every patch of the assembly; this is where its patch groups are run.</summary>
         /// <param name="harmony">The Harmony instance created for this loader; it owns every patch applied here.</param>
         void Load(Harmony harmony);
+
         /// <summary>
         ///     Called right before the assemblies are reloaded, while patches still exist; use it to release state
         ///     owned by the loader.
@@ -56,14 +60,17 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instance when it loads the assembly.
         /// </summary>
         public static T Instance => InstanceInternal.Value;
+
         /// <summary>The loader type, used for the log prefix and as the default name of the loader.</summary>
         public static Type ThisType { get; } = typeof(T);
+
         /// <summary>The Harmony instance of this loader, or <see langword="null" /> before the framework assigns it.</summary>
         protected Harmony? ThisHarmony { get; set; }
 
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void Log(object? message) => Utils.Log(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -75,6 +82,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogWarning(object? message) => Utils.LogWarning(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -86,6 +94,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogError(object? message) => Utils.LogError(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -120,8 +129,10 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     is used as the Harmony id.
         /// </summary>
         public virtual string QualifiedName { get; } = ThisType.FullName ?? ThisType.Name;
+
         /// <summary>Short name of the loader, used in log entries; it defaults to the type name.</summary>
         public virtual string DisplayName { get; } = ThisType.Name;
+
         /// <summary>Whether the loader runs; it is enabled by default.</summary>
         public virtual bool Enabled { get; } = true;
 
@@ -134,12 +145,14 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
         /// <inheritdoc />
         void IPatchLoader.Load(Harmony harmony) => Load(harmony);
+
         /// <inheritdoc />
         void IPatchLoader.Unload(Harmony harmony) => Unload(harmony);
 
         /// <summary>Logs a message prefixed with the loader class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the loader class name.</param>
         public static void Log2(object? message) => Utils.Log(ThisType.Name, message);
+
         /// <summary>Logs a message prefixed with the loader class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the loader class name.</param>
         /// <param name="context">
@@ -147,6 +160,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instead of the calling script.
         /// </param>
         public static void Log2(object? message, Object context) => Utils.Log(ThisType.Name, message, context);
+
         /// <summary>Logs a warning prefixed with the loader class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the loader class name.</param>
         public static void LogWarning2(object? message) => Utils.LogWarning(ThisType.Name, message);
@@ -163,6 +177,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs an error prefixed with the loader class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the loader class name.</param>
         public static void LogError2(object? message) => Utils.LogError(ThisType.Name, message);
+
         /// <summary>Logs an error prefixed with the loader class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the loader class name.</param>
         /// <param name="context">

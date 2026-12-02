@@ -30,6 +30,7 @@ public sealed class ListWrapper<T> : IReadOnlyList<T>
     /// <summary>Enumerates <see cref="items" /> directly, without copying it.</summary>
     /// <returns>An enumerator over the backing list.</returns>
     public IEnumerator<T> GetEnumerator() => items.GetEnumerator();
+
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Whether <see cref="items" /> contains <paramref name="item" />.</summary>
@@ -41,6 +42,7 @@ public sealed class ListWrapper<T> : IReadOnlyList<T>
     /// <param name="wrapper">The wrapper to unwrap.</param>
     /// <returns>The live <see cref="items" /> list, so changes made through it affect the wrapper.</returns>
     public static implicit operator List<T>(ListWrapper<T> wrapper) => wrapper.items;
+
     /// <summary>Copies the list into a new wrapper, so later changes to <paramref name="list" /> are not visible here.</summary>
     /// <param name="list">The items to copy; null throws while the backing list is created.</param>
     /// <returns>A new wrapper holding a snapshot of the list.</returns>

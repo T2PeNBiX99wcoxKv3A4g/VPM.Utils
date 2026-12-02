@@ -11,6 +11,7 @@ using io.github.ykysnk.utils.NonUdon.Extensions;
 using JetBrains.Annotations;
 using UnityEditor;
 using UnityEditor.PackageManager;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace io.github.ykysnk.utils.Editor
 {
@@ -305,7 +306,7 @@ namespace io.github.ykysnk.utils.Editor
                 var total = candidates.Length;
                 var completed = 0;
                 var outdated = new ConcurrentBag<string>();
-                var queue = new ConcurrentQueue<UnityEditor.PackageManager.PackageInfo>(candidates);
+                var queue = new ConcurrentQueue<PackageInfo>(candidates);
 
                 // Searches are latency bound, so several run at once. One at a time made the check as slow as the
                 // registry latency multiplied by the package count.
@@ -423,7 +424,7 @@ namespace io.github.ykysnk.utils.Editor
         ///     <paramref name="installedVersion" />, otherwise null.
         /// </summary>
         private static string? FindNewestVersion(string packageName, string installedVersion,
-            IEnumerable<UnityEditor.PackageManager.PackageInfo> results)
+            IEnumerable<PackageInfo> results)
         {
             string? bestVersion = null;
 

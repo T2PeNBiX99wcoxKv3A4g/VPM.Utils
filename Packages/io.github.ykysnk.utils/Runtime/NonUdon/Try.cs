@@ -73,7 +73,10 @@ public static class Try
     ///     without a captured Unity context, so Unity objects must not be touched after the await.
     /// </summary>
     /// <param name="func">The asynchronous work; it is started once and awaited to completion.</param>
-    /// <returns>A task that yields a successful result carrying <see cref="Unit.Value" />, or a failed one holding the exception.</returns>
+    /// <returns>
+    ///     A task that yields a successful result carrying <see cref="Unit.Value" />, or a failed one holding the
+    ///     exception.
+    /// </returns>
     [HideInCallstack]
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static async Task<Result<Unit>> Run(Func<Task> func)
@@ -98,7 +101,7 @@ public static class Try
 public readonly struct Unit : IEquatable<Unit>
 {
     /// <summary>The instance to return from a successful call that has no value.</summary>
-    public static readonly Unit Value = new();
+    public static readonly Unit Value;
 
     /// <summary>A completed task carrying <see cref="Value" />, for APIs that want a <c>Task&lt;Unit&gt;</c>.</summary>
     public static readonly Task<Unit> TaskValue = Task.FromResult(Value);

@@ -2,8 +2,8 @@ using System;
 using System.Reflection;
 using System.Threading;
 using HarmonyLib;
-using JetBrains.Annotations;
 using io.github.ykysnk.utils.NonUdon;
+using JetBrains.Annotations;
 using ILogger = io.github.ykysnk.utils.NonUdon.Logger.ILogger;
 using Object = UnityEngine.Object;
 
@@ -18,18 +18,25 @@ namespace io.github.ykysnk.utils.Editor.Patches
     {
         /// <summary>Unique name of the patch, used for logging and error reporting.</summary>
         string QualifiedName { get; }
+
         /// <summary>Short name of the patch, used as the prefix of every log entry it writes.</summary>
         string DisplayName { get; }
+
         /// <summary>Whether the patch is applied; a disabled patch is skipped without touching Harmony.</summary>
         bool Enabled { get; }
+
         /// <summary>The method to patch. When it is <see langword="null" /> nothing is applied and a warning is logged.</summary>
         MethodInfo? TargetMethod { get; }
+
         /// <summary>The prefix method of this patch, or <see langword="null" /> when the nested class has none.</summary>
         MethodInfo? TargetPrefix { get; }
+
         /// <summary>The postfix method of this patch, or <see langword="null" /> when the nested class has none.</summary>
         MethodInfo? TargetPostfix { get; }
+
         /// <summary>The transpiler method of this patch, or <see langword="null" /> when the nested class has none.</summary>
         MethodInfo? TargetTranspiler { get; }
+
         /// <summary>The finalizer method of this patch, or <see langword="null" /> when the nested class has none.</summary>
         MethodInfo? TargetFinalizer { get; }
 
@@ -38,10 +45,13 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     explicitly.
         /// </summary>
         int Priority { get; }
+
         /// <summary>Harmony ids this patch must run before, or <see langword="null" /> for no ordering constraint.</summary>
         string[]? Before { get; }
+
         /// <summary>Harmony ids this patch must run after, or <see langword="null" /> for no ordering constraint.</summary>
         string[]? After { get; }
+
         /// <summary>Harmony debug flag of the patch methods, or <see langword="null" /> to leave it unset.</summary>
         bool? Debug { get; }
 
@@ -60,6 +70,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     non-null result is logged as an error.
         /// </returns>
         Exception? Cleanup(Exception? exception, Harmony harmony, MethodInfo? original);
+
         /// <summary>Applies the patch, including <see cref="Prepare" /> and <see cref="Cleanup" />.</summary>
         /// <param name="harmony">The Harmony instance that receives the patch.</param>
         void Patch(Harmony harmony);
@@ -81,20 +92,26 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     set itself.
         /// </summary>
         public static T Instance => InstanceInternal.Value;
+
         /// <summary>The patch type; it is the type whose methods are reflected and it names the log prefix.</summary>
         public static Type ThisType { get; } = typeof(T);
+
         /// <summary>Name of the nested method used as the prefix; override it to use a different name.</summary>
         public virtual string PrefixMethod { get; } = "Prefix";
+
         /// <summary>Name of the nested method used as the postfix; override it to use a different name.</summary>
         public virtual string PostfixMethod { get; } = "Postfix";
+
         /// <summary>Name of the nested method used as the transpiler; override it to use a different name.</summary>
         public virtual string TranspilerMethod { get; } = "Transpiler";
+
         /// <summary>Name of the nested method used as the finalizer; override it to use a different name.</summary>
         public virtual string FinalizerMethod { get; } = "Finalizer";
 
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void Log(object? message) => Utils.Log(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -106,6 +123,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogWarning(object? message) => Utils.LogWarning(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -117,6 +135,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogError(object? message) => Utils.LogError(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -148,30 +167,40 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
         /// <summary>Unique name of the patch; it defaults to the full type name, or the short name if there is none.</summary>
         public virtual string QualifiedName { get; } = ThisType.FullName ?? ThisType.Name;
+
         /// <summary>Short name of the patch, used as the log prefix; it defaults to the type name.</summary>
         public virtual string DisplayName { get; } = ThisType.Name;
+
         /// <summary>Whether the patch is applied; it is enabled by default.</summary>
         public virtual bool Enabled { get; } = true;
+
         /// <summary>
         ///     The method to patch. The base value is <see langword="null" />, so every concrete patch class must
         ///     override it, usually by resolving the method with <see cref="Method" />.
         /// </summary>
         public virtual MethodInfo? TargetMethod { get; }
+
         /// <summary>The nested method named <see cref="PrefixMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetPrefix => Method(PrefixMethod);
+
         /// <summary>The nested method named <see cref="PostfixMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetPostfix => Method(PostfixMethod);
+
         /// <summary>The nested method named <see cref="TranspilerMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetTranspiler => Method(TranspilerMethod);
+
         /// <summary>The nested method named <see cref="FinalizerMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetFinalizer => Method(FinalizerMethod);
 
         /// <inheritdoc />
         public virtual int Priority { get; } = -1;
+
         /// <inheritdoc />
         public virtual string[]? Before { get; }
+
         /// <inheritdoc />
         public virtual string[]? After { get; }
+
         /// <inheritdoc />
         public virtual bool? Debug { get; }
 
@@ -190,6 +219,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <param name="harmony">The Harmony instance that is going to receive the patch.</param>
         /// <returns><see langword="true" /> to continue patching; <see langword="false" /> to skip it.</returns>
         protected virtual bool Prepare(MethodInfo? original, Harmony harmony) => true;
+
         /// <summary>Runs in the <c>finally</c> block of the patch attempt, whether or not patching succeeded.</summary>
         /// <param name="exception">The exception the patch attempt threw, or <see langword="null" /> on success.</param>
         /// <param name="harmony">The Harmony instance the patch was applied to.</param>
@@ -200,6 +230,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs a message prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void Log2(object? message) => Utils.Log(ThisType.Name, message);
+
         /// <summary>Logs a message prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         /// <param name="context">
@@ -207,6 +238,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instead of the calling script.
         /// </param>
         public static void Log2(object? message, Object context) => Utils.Log(ThisType.Name, message, context);
+
         /// <summary>Logs a warning prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void LogWarning2(object? message) => Utils.LogWarning(ThisType.Name, message);
@@ -223,6 +255,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs an error prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         public static void LogError2(object? message) => Utils.LogError(ThisType.Name, message);
+
         /// <summary>Logs an error prefixed with the patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the patch class name.</param>
         /// <param name="context">

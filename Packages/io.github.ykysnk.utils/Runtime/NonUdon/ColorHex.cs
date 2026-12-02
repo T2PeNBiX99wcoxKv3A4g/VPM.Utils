@@ -13,6 +13,7 @@ public struct ColorHex
 {
     /// <summary>The colour value that <see cref="hex" /> spells out.</summary>
     public Color color;
+
     /// <summary>
     ///     The colour as <c>#RRGGBBAA</c>, including the leading <c>#</c>. Read straight from the field, so it can be
     ///     <see langword="null" /> on a default-initialized struct; conversions fall back to <see cref="color" /> then.
@@ -32,6 +33,7 @@ public struct ColorHex
     /// <param name="colorHex">The struct to convert; <c>hex</c> is used when present, <c>color</c> otherwise.</param>
     /// <returns><c>#RRGGBBAA</c> for the stored colour.</returns>
     public static implicit operator string(ColorHex colorHex) => colorHex.ResolvedHex;
+
     /// <summary>Returns <see cref="color" />, so the struct can be used directly as a colour.</summary>
     /// <param name="colorHex">The struct to convert; only its <c>color</c> field is read.</param>
     /// <returns>The stored colour value.</returns>

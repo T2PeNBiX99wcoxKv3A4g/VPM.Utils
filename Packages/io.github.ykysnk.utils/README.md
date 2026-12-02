@@ -10,7 +10,8 @@ consistent error UI, GUI and menu helpers, a UPM client and a Harmony patch load
 The package is `io.github.ykysnk.utils`, distributed through the repository at
 <https://t2penbix99wcoxkv3a4g.github.io/VPM/>. Add that listing to ALCOM or the VPM CLI, then install the package.
 
-It has no VPM dependencies of its own. Most projects get it indirectly: [Localization](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Localization)
+It has no VPM dependencies of its own. Most projects get it
+indirectly: [Localization](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Localization)
 and [YKYToolKit](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit) declare it as a dependency.
 
 Unity 2022.3 or newer. The VRChat SDK is optional: the SDK-specific helpers (`IUtilsEditorOnly`, the player distance
@@ -19,11 +20,11 @@ framework needs Harmony, which ships with the VRChat SDK.
 
 ## What is in the package
 
-| Assembly | Namespace | Contents |
-| --- | --- | --- |
-| `io.github.ykysnk.utils` | `io.github.ykysnk.utils` | `Utils` logging and assertions, `IsInPrefab` / `IsPlaying`, `ToLayer`, `BasicEditorComponent` |
-| `io.github.ykysnk.utils.non-udon` | `io.github.ykysnk.utils.NonUdon` | `BooleanVector3`, `ColorHex`, `Reflect`, `ReflectionWrapper`, `ReflectionUtils`, `Result` |
-| `io.github.ykysnk.utils.Editor` | `io.github.ykysnk.utils.Editor` | `BasicEditor`, the GUI and menu helpers, `UpmInstaller`, the property drawers, the patch framework |
+| Assembly                          | Namespace                        | Contents                                                                                           |
+|-----------------------------------|----------------------------------|----------------------------------------------------------------------------------------------------|
+| `io.github.ykysnk.utils`          | `io.github.ykysnk.utils`         | `Utils` logging and assertions, `IsInPrefab` / `IsPlaying`, `ToLayer`, `BasicEditorComponent`      |
+| `io.github.ykysnk.utils.non-udon` | `io.github.ykysnk.utils.NonUdon` | `BooleanVector3`, `ColorHex`, `Reflect`, `ReflectionWrapper`, `ReflectionUtils`, `Result`          |
+| `io.github.ykysnk.utils.Editor`   | `io.github.ykysnk.utils.Editor`  | `BasicEditor`, the GUI and menu helpers, `UpmInstaller`, the property drawers, the patch framework |
 
 ## Reflection helpers
 
@@ -67,10 +68,14 @@ internal sealed class MyLoader : PatchLoader<MyLoader>
 
 The documentation site covers setup, the editor helpers, the patch lifecycle and the full API reference:
 
-- [Overview](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Overview.html) - what the package contains and when to use it
-- [Installation](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Installation.html) - the listing, namespaces and updates
-- [Editor helpers](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Editor-Helpers.html) - `BasicEditor`, the GUI helpers, dialogs and the UPM client
-- [Patches](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Patches.html) - the patch lifecycle, method conventions and reverse patches
+- [Overview](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Overview.html) - what the package contains and
+  when to use it
+- [Installation](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Installation.html) - the listing,
+  namespaces and updates
+- [Editor helpers](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Editor-Helpers.html) - `BasicEditor`, the
+  GUI helpers, dialogs and the UPM client
+- [Patches](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/Patches.html) - the patch lifecycle, method
+  conventions and reverse patches
 - [API reference](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/utils/) - every public type on its own page
 
 The site is available in English, Japanese, Simplified Chinese and Traditional Chinese; the links above open the

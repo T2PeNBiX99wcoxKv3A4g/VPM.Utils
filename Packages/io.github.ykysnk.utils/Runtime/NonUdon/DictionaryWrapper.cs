@@ -17,6 +17,7 @@ public sealed class DictionaryWrapper<TKey, TValue> : IReadOnlyDictionary<TKey, 
 {
     /// <summary>Keys in stored order. The value for each key sits at the same index in <see cref="values" />.</summary>
     public List<TKey> keys;
+
     /// <summary>
     ///     Values aligned with <see cref="keys" />. Serialized and hand-edited data can leave the two lists at
     ///     different lengths; nothing here repairs or validates that.
@@ -66,9 +67,11 @@ public sealed class DictionaryWrapper<TKey, TValue> : IReadOnlyDictionary<TKey, 
             return values[index];
         }
     }
+
     /// <summary>The keys in stored order.</summary>
     /// <value>The live <see cref="keys" /> list, so changes to it are visible here.</value>
     public IEnumerable<TKey> Keys => keys;
+
     /// <summary>The values in stored order.</summary>
     /// <value>The live <see cref="values" /> list, so changes to it are visible here.</value>
     public IEnumerable<TValue> Values => values;

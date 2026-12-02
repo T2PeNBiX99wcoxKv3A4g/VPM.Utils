@@ -16,14 +16,14 @@ namespace io.github.ykysnk.utils.Editor
     {
         private static CustomDialogWindow? _instance;
         [SerializeField] private VisualTreeAsset? uxml;
+        private string _cancel = "";
 
         private DialogContent? _content;
-        private string _ok = "Ok";
-        private string _cancel = "";
-        private int _waitTime;
         private bool _isClosed;
+        private string _ok = "Ok";
         private Action? _onCancel;
         private Action? _onOk;
+        private int _waitTime;
 
         private void OnDestroy()
         {
@@ -67,9 +67,7 @@ namespace io.github.ykysnk.utils.Editor
                         _waitTime--;
                     }
                     else if (okButton.text != _ok)
-                    {
                         okButton.text = _ok;
-                    }
                 }).Every(1000);
             }
 

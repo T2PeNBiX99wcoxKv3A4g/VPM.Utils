@@ -19,7 +19,7 @@ namespace io.github.ykysnk.utils.NonUdon;
 public static class ReflectionUtils
 {
     private const BindingFlags AllMembers = BindingFlags.Public | BindingFlags.NonPublic |
-                                           BindingFlags.Static | BindingFlags.Instance;
+                                            BindingFlags.Static | BindingFlags.Instance;
 
     // The members of a loaded type never change, so a found member and a confirmed miss are both safe to keep.
     private static readonly ConcurrentDictionary<(Type Type, string Name), MethodInfo?> MethodCache = new();

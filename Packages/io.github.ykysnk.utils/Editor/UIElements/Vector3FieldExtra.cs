@@ -27,9 +27,6 @@ namespace io.github.ykysnk.utils.Editor.UIElements
 
         [PublicAPI] public static readonly StyleBackground PasteIcon = LoadIcon(PasteIconGuid);
 
-        private static StyleBackground LoadIcon(string guid) =>
-            new(AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid)));
-
         private bool _showCopyPasteButtons;
 
         private bool _showLinkButton;
@@ -200,6 +197,9 @@ namespace io.github.ykysnk.utils.Editor.UIElements
             get => LinkButton.bindingPath;
             set => LinkButton.bindingPath = value;
         }
+
+        private static StyleBackground LoadIcon(string guid) =>
+            new(AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid)));
 
         private void SetLinked(bool linked)
         {

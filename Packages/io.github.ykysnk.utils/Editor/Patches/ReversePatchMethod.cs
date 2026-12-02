@@ -4,8 +4,8 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using HarmonyLib;
-using JetBrains.Annotations;
 using io.github.ykysnk.utils.NonUdon;
+using JetBrains.Annotations;
 using ILogger = io.github.ykysnk.utils.NonUdon.Logger.ILogger;
 using Object = UnityEngine.Object;
 
@@ -20,20 +20,25 @@ namespace io.github.ykysnk.utils.Editor.Patches
     {
         /// <summary>Unique name of the reverse patch, used for logging and error reporting.</summary>
         string QualifiedName { get; }
+
         /// <summary>Short name of the reverse patch, used as the prefix of every log entry it writes.</summary>
         string DisplayName { get; }
+
         /// <summary>Whether the reverse patch is applied; a disabled one is skipped without touching Harmony.</summary>
         bool Enabled { get; }
+
         /// <summary>
         ///     The method whose body is copied. When it is <see langword="null" /> nothing is applied and a warning is
         ///     logged.
         /// </summary>
         MethodInfo? TargetMethod { get; }
+
         /// <summary>
         ///     The stub method that receives the copied body. When it is <see langword="null" /> nothing is applied and
         ///     a warning is logged.
         /// </summary>
         MethodInfo? TargetReverse { get; }
+
         /// <summary>
         ///     The transpiler applied to the copied body, or <see langword="null" /> to fall back to the transpiler
         ///     declared next to the stub.
@@ -44,10 +49,13 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     Harmony priority given to this reverse patch; the default -1 means no priority is set explicitly.
         /// </summary>
         int Priority { get; }
+
         /// <summary>Harmony ids this reverse patch must run before, or <see langword="null" /> for no ordering constraint.</summary>
         string[]? Before { get; }
+
         /// <summary>Harmony ids this reverse patch must run after, or <see langword="null" /> for no ordering constraint.</summary>
         string[]? After { get; }
+
         /// <summary>Harmony debug flag of the reverse patch, or <see langword="null" /> to leave it unset.</summary>
         bool? Debug { get; }
 
@@ -66,6 +74,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     non-null result is logged as an error.
         /// </returns>
         Exception? Cleanup(Exception? exception, Harmony harmony, MethodInfo? original);
+
         /// <summary>Applies the reverse patch, including <see cref="Prepare" /> and <see cref="Cleanup" />.</summary>
         /// <param name="harmony">The Harmony instance that owns the patches of the owning group.</param>
         void Patch(Harmony harmony);
@@ -89,15 +98,20 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     patch itself.
         /// </summary>
         public static T Instance => InstanceInternal.Value;
+
         /// <summary>The reverse patch type; it is the type whose methods are reflected and it names the log prefix.</summary>
         public static Type ThisType { get; } = typeof(T);
+
         /// <summary>Name of the nested stub method that receives the copied body; override it to use a different name.</summary>
         public virtual string ReverseMethod { get; } = "Reverse";
+
         /// <summary>Name of the nested method used as the transpiler; override it to use a different name.</summary>
         public virtual string TranspilerMethod { get; } = "Transpiler";
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void Log(object? message) => Utils.Log(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -109,6 +123,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogWarning(object? message) => Utils.LogWarning(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -120,6 +135,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         public void LogError(object? message) => Utils.LogError(DisplayName, message);
+
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
         /// <param name="context">
@@ -153,25 +169,34 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     Unique name of the reverse patch; it defaults to the full type name, or the short name if there is none.
         /// </summary>
         public virtual string QualifiedName { get; } = ThisType.FullName ?? ThisType.Name;
+
         /// <summary>Short name of the reverse patch, used as the log prefix; it defaults to the type name.</summary>
         public virtual string DisplayName { get; } = ThisType.Name;
+
         /// <summary>Whether the reverse patch is applied; it is enabled by default.</summary>
         public virtual bool Enabled { get; } = true;
+
         /// <summary>
         ///     The method whose body is copied. The base value is <see langword="null" />, so every concrete reverse
         ///     patch class must override it.
         /// </summary>
         public virtual MethodInfo? TargetMethod { get; }
+
         /// <summary>The nested method named <see cref="ReverseMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetReverse => Method(ReverseMethod);
+
         /// <summary>The nested method named <see cref="TranspilerMethod" />, or <see langword="null" /> when it does not exist.</summary>
         public virtual MethodInfo? TargetTranspiler => Method(TranspilerMethod);
+
         /// <inheritdoc />
         public virtual int Priority { get; } = -1;
+
         /// <inheritdoc />
         public virtual string[]? Before { get; }
+
         /// <inheritdoc />
         public virtual string[]? After { get; }
+
         /// <inheritdoc />
         public virtual bool? Debug { get; }
 
@@ -184,6 +209,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
         /// <inheritdoc />
         void IReversePatchMethod.Patch(Harmony harmony) => Patch(harmony);
+
         /// <summary>Runs just before the reverse patch is applied, for state the stub needs while it runs.</summary>
         /// <param name="original">The method whose body is going to be copied, already resolved and non-null.</param>
         /// <param name="harmony">The Harmony instance that owns the patches of the owning group.</param>
@@ -200,6 +226,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs a message prefixed with the reverse patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the reverse patch class name.</param>
         public static void Log2(object? message) => Utils.Log(ThisType.Name, message);
+
         /// <summary>Logs a message prefixed with the reverse patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the reverse patch class name.</param>
         /// <param name="context">
@@ -207,6 +234,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     instead of the calling script.
         /// </param>
         public static void Log2(object? message, Object context) => Utils.Log(ThisType.Name, message, context);
+
         /// <summary>Logs a warning prefixed with the reverse patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the reverse patch class name.</param>
         public static void LogWarning2(object? message) => Utils.LogWarning(ThisType.Name, message);
@@ -223,6 +251,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>Logs an error prefixed with the reverse patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the reverse patch class name.</param>
         public static void LogError2(object? message) => Utils.LogError(ThisType.Name, message);
+
         /// <summary>Logs an error prefixed with the reverse patch class name, for use from static members.</summary>
         /// <param name="message">The value to write; it is prefixed with the reverse patch class name.</param>
         /// <param name="context">

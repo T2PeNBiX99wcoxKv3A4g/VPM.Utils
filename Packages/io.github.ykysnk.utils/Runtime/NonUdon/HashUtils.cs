@@ -18,10 +18,13 @@ public static class HashUtils
     {
         /// <summary>128-bit MD5. Fast, but not collision resistant.</summary>
         MD5,
+
         /// <summary>160-bit SHA-1. Not collision resistant either.</summary>
         SHA1,
+
         /// <summary>256-bit SHA-256.</summary>
         SHA256,
+
         /// <summary>512-bit SHA-512.</summary>
         SHA512
     }
@@ -77,7 +80,10 @@ public static class HashUtils
     public static string ComputeHash<T>(IEnumerable<T> input, HashType type) =>
         ComputeHash(string.Join("|", input), type);
 
-    /// <summary>Joins the items with <c>|</c>, the same text form that <see cref="ComputeHash{T}(IEnumerable{T}, HashType)" /> hashes.</summary>
+    /// <summary>
+    ///     Joins the items with <c>|</c>, the same text form that <see cref="ComputeHash{T}(IEnumerable{T}, HashType)" />
+    ///     hashes.
+    /// </summary>
     /// <param name="enumerable">The items to join, in enumeration order.</param>
     /// <returns>The item texts separated by <c>|</c>, with no escaping.</returns>
     public static string ListString<T>(this IEnumerable<T> enumerable) => string.Join("|", enumerable);

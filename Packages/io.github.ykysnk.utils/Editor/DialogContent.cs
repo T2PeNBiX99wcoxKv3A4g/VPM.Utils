@@ -35,13 +35,15 @@ namespace io.github.ykysnk.utils.Editor
 
         public MessageDialogContent([NotNull] string message) => _message = message;
 
-        [CanBeNull]
-        public override string? CopyText => _message;
+        [CanBeNull] public override string? CopyText => _message;
 
         [NotNull]
         public override VisualElement CreateContent()
         {
-            var scroll = new ScrollView { name = "messageScroll" };
+            var scroll = new ScrollView
+            {
+                name = "messageScroll"
+            };
             scroll.AddToClassList("dialog-scroll");
 
             var label = new Label(_message)

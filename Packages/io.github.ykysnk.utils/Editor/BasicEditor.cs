@@ -28,6 +28,14 @@ namespace io.github.ykysnk.utils.Editor
             UIToolkit
         }
 
+        private const float ErrorDetailsHeight = 140f;
+
+        private static GUIStyle? _errorDetailsStyle;
+
+        private bool _errorDetailsExpanded = true;
+
+        private Vector2 _errorScrollPosition;
+
         /// <summary>
         ///     Whether <see cref="OnInspectorGUI" /> should draw Unity's default inspector before the custom body.
         /// </summary>
@@ -39,13 +47,13 @@ namespace io.github.ykysnk.utils.Editor
         /// </summary>
         protected virtual bool ConsoleLog => false;
 
-        private const float ErrorDetailsHeight = 140f;
-
-        private static GUIStyle? _errorDetailsStyle;
-
-        private Vector2 _errorScrollPosition;
-
-        private bool _errorDetailsExpanded = true;
+        private static GUIStyle ErrorDetailsStyle => _errorDetailsStyle ??= new(EditorStyles.textArea)
+        {
+            wordWrap = true,
+            richText = false,
+            padding = new(6, 6, 4, 4),
+            margin = new(0, 0, 0, 0)
+        };
 
         // ReSharper disable once Unity.RedundantEventFunction
         /// <summary>Unity callback. Override to initialise the editor; the body is not guarded.</summary>
@@ -128,14 +136,6 @@ namespace io.github.ykysnk.utils.Editor
             });
         }
 
-        private static GUIStyle ErrorDetailsStyle => _errorDetailsStyle ??= new GUIStyle(EditorStyles.textArea)
-        {
-            wordWrap = true,
-            richText = false,
-            padding = new RectOffset(6, 6, 4, 4),
-            margin = new RectOffset(0, 0, 0, 0)
-        };
-
         /// <summary>The one line title shown in the error UI.</summary>
         protected static string ErrorTitle(Exception e) => $"Editor Error: {e.Message}";
 
@@ -170,7 +170,7 @@ namespace io.github.ykysnk.utils.Editor
             // does not leave an empty box behind. The width is a little conservative so the measured height
             // never comes out short of the wrapped text.
             var width = Mathf.Max(EditorGUIUtility.currentViewWidth - 46f, 50f);
-            var contentHeight = Mathf.Max(ErrorDetailsStyle.CalcHeight(new GUIContent(details), width),
+            var contentHeight = Mathf.Max(ErrorDetailsStyle.CalcHeight(new(details), width),
                 ErrorDetailsStyle.lineHeight);
             var viewHeight = Mathf.Min(contentHeight + 8f, ErrorDetailsHeight);
 

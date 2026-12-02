@@ -25,6 +25,7 @@ public class Logger<T> : ILogger
     /// <summary>Writes an info-level message prefixed with the type name.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     public void Log(object? message) => Utils.Log(LogPrefix, message);
+
     /// <summary>Writes an info-level message prefixed with the type name, linked to <paramref name="context" />.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     /// <param name="context">The object that clicking the entry selects.</param>
@@ -33,6 +34,7 @@ public class Logger<T> : ILogger
     /// <summary>Writes a warning prefixed with the type name; execution continues.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     public void LogWarning(object? message) => Utils.LogWarning(LogPrefix, message);
+
     /// <summary>Writes a warning prefixed with the type name, linked to <paramref name="context" />.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     /// <param name="context">The object that clicking the entry selects.</param>
@@ -41,6 +43,7 @@ public class Logger<T> : ILogger
     /// <summary>Writes an error prefixed with the type name; execution continues.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     public void LogError(object? message) => Utils.LogError(LogPrefix, message);
+
     /// <summary>Writes an error prefixed with the type name, linked to <paramref name="context" />.</summary>
     /// <param name="message">The payload; null logs as an empty message.</param>
     /// <param name="context">The object that clicking the entry selects.</param>

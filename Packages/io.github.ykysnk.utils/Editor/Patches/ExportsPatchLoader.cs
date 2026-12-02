@@ -18,6 +18,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
         ///     <see cref="PatchLoader{T}" />, otherwise the attribute is ignored when the loaders are collected.
         /// </param>
         public ExportsPatchLoader(Type type) => Type = type;
+
         /// <summary>The loader type this attribute declares.</summary>
         public Type Type { get; }
     }

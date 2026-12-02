@@ -19,18 +19,19 @@ namespace io.github.ykysnk.utils.Editor.UIElements
     /// </summary>
     public class EulerRotationField : Vector3FieldExtra, INotifyValueChanged<Quaternion>
     {
-        // A SerializedProperty is invalidated by the next SerializedObject.Update(), so only the object and the paths
-        // are kept and the properties are looked up again whenever one is needed.
-        private SerializedObject? _serializedObject;
-        private string _rotationPath = EulerRotation.LocalRotationProperty;
-        private string _hintPath = EulerRotation.LocalEulerHintProperty;
-        private bool _editing;
-
         /// <summary>
         ///     Counts the nested writes of this field. A composite field can report a change for a value that was just
         ///     given to it, and turning that into another edit applies the same rotation again, without end.
         /// </summary>
         private int _applying;
+
+        private bool _editing;
+
+        private string _rotationPath = EulerRotation.LocalRotationProperty;
+
+        // A SerializedProperty is invalidated by the next SerializedObject.Update(), so only the object and the paths
+        // are kept and the properties are looked up again whenever one is needed.
+        private SerializedObject? _serializedObject;
 
         public EulerRotationField()
         {
@@ -57,11 +58,16 @@ namespace io.github.ykysnk.utils.Editor.UIElements
         ///     Path of the property that remembers the entered angles, relative to the same SerializedObject. Clearing
         ///     it edits the rotation without a hint.
         /// </summary>
-        public string HintPath
+        public string HintPath { get; set; } = EulerRotation.LocalEulerHintProperty;
+
+        /// <summary>The Quaternion the bindings read; what is shown is the Euler angles of the same rotation.</summary>
+        Quaternion INotifyValueChanged<Quaternion>.value
         {
-            get => _hintPath;
-            set => _hintPath = value;
+            get => Quaternion.Euler(value);
+            set => Show(value);
         }
+
+        void INotifyValueChanged<Quaternion>.SetValueWithoutNotify(Quaternion newValue) => Show(newValue);
 
         /// <summary>Binds the field to a rotation property, and to the hint beside it when there is one.</summary>
         public void Bind(SerializedProperty rotation)
@@ -73,15 +79,6 @@ namespace io.github.ykysnk.utils.Editor.UIElements
 
         /// <summary>Shows the current value again, for example after the rotation was changed from elsewhere.</summary>
         public void RefreshValue() => Refresh(true);
-
-        /// <summary>The Quaternion the bindings read; what is shown is the Euler angles of the same rotation.</summary>
-        Quaternion INotifyValueChanged<Quaternion>.value
-        {
-            get => Quaternion.Euler(value);
-            set => Show(value);
-        }
-
-        void INotifyValueChanged<Quaternion>.SetValueWithoutNotify(Quaternion newValue) => Show(newValue);
 
         private void Show(Quaternion rotation)
         {
@@ -112,7 +109,7 @@ namespace io.github.ykysnk.utils.Editor.UIElements
         private SerializedProperty? FindRotation() => _serializedObject?.FindProperty(_rotationPath);
 
         private SerializedProperty? FindHint() =>
-            string.IsNullOrEmpty(_hintPath) ? null : _serializedObject?.FindProperty(_hintPath);
+            string.IsNullOrEmpty(HintPath) ? null : _serializedObject?.FindProperty(HintPath);
 
         private void Release() => _serializedObject = null;
 
@@ -130,7 +127,7 @@ namespace io.github.ykysnk.utils.Editor.UIElements
         private void Refresh(bool force)
         {
             var serialized = _serializedObject;
-            if (serialized == null || _applying > 0 || (_editing && !force)) return;
+            if (serialized == null || _applying > 0 || _editing && !force) return;
 
             serialized.Update();
 
@@ -205,7 +202,7 @@ namespace io.github.ykysnk.utils.Editor.UIElements
             var rotation = serialized.FindProperty(EulerRotation.LocalRotationProperty);
             if (rotation == null) return;
 
-            var hint = string.IsNullOrEmpty(_hintPath) ? null : serialized.FindProperty(_hintPath);
+            var hint = string.IsNullOrEmpty(HintPath) ? null : serialized.FindProperty(HintPath);
             var shown = hint != null
                 ? EulerRotation.Shown(rotation.quaternionValue, hint.vector3Value)
                 : rotation.quaternionValue.eulerAngles;
