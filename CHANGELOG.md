@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.11.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.2..1.11.3) - 2026-12-02
+
+### 🚜 Refactor
+
+- Improve reflection and patch utilities - ([e53a2ee](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/e53a2ee6187a8060996869e9e11db85681fdf9f1))
+
+### ⚙️ Miscellaneous Tasks
+
+- Add MIT license to utils package - ([b3fc8b1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/b3fc8b1cb49f8414cb4b0b8271403a72450168a7))
+- Bump `io.github.ykysnk.utils` package version to 1.11.3 - ([1a223ed](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/1a223ed0756518ebd196e20ab9c12a1dc7ee9bb5))
+
+### Action
+
+- Update `CHANGELOG.md` - ([0b1f0e2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/0b1f0e29b5ebaa580d100a407286b0c7decd3246))
+
+
 ## [1.11.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.1..1.11.2) - 2026-12-01
 
 ### 🐛 Bug Fixes
