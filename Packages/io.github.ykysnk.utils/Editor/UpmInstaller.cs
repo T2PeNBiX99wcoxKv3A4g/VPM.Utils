@@ -39,19 +39,19 @@ namespace io.github.ykysnk.utils.Editor
         ///     Installs the given packages and completes when all of them were processed.
         /// </summary>
         /// <param name="packages">Entries to install, either <c>name</c> or <c>name@version</c>.</param>
-        /// <returns>Task that finishes once every entry was installed or skipped.</returns>
+        /// <returns>Task that finishes once the request completes.</returns>
         [PublicAPI]
         public static async Task InstallAsync(string[] packages) => await InstallAsync(packages, CancellationToken.None);
 
         /// <summary>
-        ///     Installs the given packages. Entries whose package is already installed at the requested version are
-        ///     skipped; a failed entry is logged and the remaining ones are still processed.
+        ///     Installs the given packages in a single UPM request so one resolve processes all of them. Entries whose
+        ///     package is already installed at the requested version are skipped before the request is sent.
         /// </summary>
         /// <param name="packages">Entries to install, either <c>name</c> or <c>name@version</c>.</param>
         /// <param name="token">
         ///     Stops the operation; it then finishes without throwing and the progress bar closes as cancelled.
         /// </param>
-        /// <returns>Task that finishes once every entry was installed or skipped.</returns>
+        /// <returns>Task that finishes once the request completes.</returns>
         [PublicAPI]
         public static async Task InstallAsync(string[] packages, CancellationToken token)
         {
@@ -92,37 +92,42 @@ namespace io.github.ykysnk.utils.Editor
                 var listRequest = await Client.List().AsTask(cts.Token);
                 var installed = listRequest.Result.ToDictionary(p => p.name, p => p.version);
 
-                var total = packages.Length;
-                var index = 0;
-
+                var toInstall = new List<string>();
                 foreach (var pkg in packages)
                 {
-                    index++;
-                    var progress = (float)index / total;
-                    var parts = pkg.Split('@');
-                    var pkgName = parts[0];
-                    var pkgVersion = parts.GetValueOrDefault(1);
-
                     if (cts.IsCancellationRequested)
                         throw new OperationCanceledException(cts.Token);
 
+                    SplitPackageIdentifier(pkg, out var pkgName, out var pkgVersion);
                     if (installed.TryGetValue(pkgName, out var currentVersion) &&
                         (pkgVersion == null || currentVersion == pkgVersion))
                     {
                         Utils.Log(nameof(UpmInstaller), $"Skip (already installed): {pkg}");
-                        Progress.Report(progressId, progress, $"Skip (already installed): {pkg}");
                         continue;
                     }
 
-                    Utils.Log(nameof(UpmInstaller), $"Installing: {pkg}");
-                    Progress.Report(progressId, progress, $"Installing: {pkg}");
-
-                    var addRequest = await Client.Add(pkg).AsTask(cts.Token);
-                    if (addRequest.Status == StatusCode.Success)
-                        Utils.Log(nameof(UpmInstaller), $"Installed: {addRequest.Result.packageId}");
-                    else
-                        Utils.LogError(nameof(UpmInstaller), $"Failed: {addRequest.Error.message}");
+                    if (toInstall.Contains(pkg)) continue;
+                    Utils.Log(nameof(UpmInstaller), $"Will install: {pkg}");
+                    toInstall.Add(pkg);
                 }
+
+                if (toInstall.Count == 0)
+                {
+                    Progress.Finish(progressId);
+                    Utils.Log(nameof(UpmInstaller), "All packages are processed.");
+                    return;
+                }
+
+                // UPM resolves every added package together in one request. Adding packages one by one loses the
+                // remaining loop when the first package update triggers a domain reload after compiling its scripts.
+                Utils.Log(nameof(UpmInstaller), $"Installing {toInstall.Count} package(s): {string.Join(", ", toInstall)}");
+                Progress.Report(progressId, 0.5f, $"Installing {toInstall.Count} package(s)...");
+
+                var addRequest = await Client.AddAndRemove(toInstall.ToArray(), null).AsTask(cts.Token);
+                if (addRequest.Status == StatusCode.Success)
+                    Utils.Log(nameof(UpmInstaller), $"Installed {addRequest.Result.Count()} package(s).");
+                else
+                    Utils.LogError(nameof(UpmInstaller), $"Failed: {addRequest.Error.message}");
 
                 Progress.Finish(progressId);
                 Utils.Log(nameof(UpmInstaller), "All packages are processed.");
@@ -162,13 +167,14 @@ namespace io.github.ykysnk.utils.Editor
         public static async Task RemoveAsync(string[] packages) => await RemoveAsync(packages, CancellationToken.None);
 
         /// <summary>
-        ///     Removes the given packages. A failed package is logged and the remaining ones are still processed.
+        ///     Removes the given packages in a single UPM request so one resolve processes all of them. Entries that are
+        ///     not currently installed are skipped before the request is sent.
         /// </summary>
         /// <param name="packages">Package names to remove.</param>
         /// <param name="token">
         ///     Stops the operation; it then finishes without throwing and the progress bar closes as cancelled.
         /// </param>
-        /// <returns>Task that finishes once every package was removed or failed.</returns>
+        /// <returns>Task that finishes once the request completes.</returns>
         [PublicAPI]
         public static async Task RemoveAsync(string[] packages, CancellationToken token)
         {
@@ -209,26 +215,41 @@ namespace io.github.ykysnk.utils.Editor
                 var listRequest = await Client.List().AsTask(cts.Token);
                 var installed = listRequest.Result.ToDictionary(p => p.name, p => p.version);
 
-                var total = packages.Length;
-                var index = 0;
-
+                var toRemove = new List<string>();
                 foreach (var pkg in packages)
                 {
-                    index++;
-                    var progress = (float)index / total;
-
                     if (cts.IsCancellationRequested)
                         throw new OperationCanceledException(cts.Token);
 
-                    Utils.Log(nameof(UpmInstaller), $"Removing: {pkg}");
-                    Progress.Report(progressId, progress, $"Removing: {pkg}");
+                    SplitPackageIdentifier(pkg, out var pkgName, out _);
+                    if (!installed.ContainsKey(pkgName))
+                    {
+                        Utils.LogWarning(nameof(UpmInstaller), $"Skip (not installed): {pkg}");
+                        continue;
+                    }
 
-                    var removeRequest = await Client.Remove(pkg).AsTask(cts.Token);
-                    if (removeRequest.Status == StatusCode.Success)
-                        Utils.Log(nameof(UpmInstaller), $"Removed: {removeRequest.PackageIdOrName}");
-                    else
-                        Utils.LogError(nameof(UpmInstaller), $"Failed: {removeRequest.Error.message}");
+                    if (toRemove.Contains(pkg)) continue;
+                    Utils.Log(nameof(UpmInstaller), $"Will remove: {pkg}");
+                    toRemove.Add(pkg);
                 }
+
+                if (toRemove.Count == 0)
+                {
+                    Progress.Finish(progressId);
+                    Utils.Log(nameof(UpmInstaller), "All packages processed.");
+                    return;
+                }
+
+                // Removing packages one by one can stop at the first package that triggers a domain reload. Submit
+                // every package in one request so UPM resolves the removals together.
+                Utils.Log(nameof(UpmInstaller), $"Removing {toRemove.Count} package(s): {string.Join(", ", toRemove)}");
+                Progress.Report(progressId, 0.5f, $"Removing {toRemove.Count} package(s)...");
+
+                var removeRequest = await Client.AddAndRemove(null, toRemove.ToArray()).AsTask(cts.Token);
+                if (removeRequest.Status == StatusCode.Success)
+                    Utils.Log(nameof(UpmInstaller), $"Removed {removeRequest.Result.Count()} package(s).");
+                else
+                    Utils.LogError(nameof(UpmInstaller), $"Failed: {removeRequest.Error.message}");
 
                 Progress.Finish(progressId);
                 Utils.Log(nameof(UpmInstaller), "All packages processed.");
@@ -384,18 +405,19 @@ namespace io.github.ykysnk.utils.Editor
         public static void Upgrade() => _ = UpgradeAsync();
 
         /// <summary>
-        ///     Checks for updates and installs them. Does nothing when every package is up to date.
+        ///     Checks for updates and installs all outdated packages together in one UPM request. Does nothing when every
+        ///     package is up to date.
         /// </summary>
-        /// <returns>Task that finishes after the update check and the install it triggered.</returns>
+        /// <returns>Task that finishes after the update check and the install request it triggered.</returns>
         [PublicAPI]
         public static async Task UpgradeAsync() => await UpgradeAsync(CancellationToken.None);
 
         /// <summary>
-        ///     Checks for updates and installs them. Does nothing when every package is up to date or when an install or
-        ///     removal is already running.
+        ///     Checks for updates and installs all outdated packages together in one UPM request. Does nothing when every
+        ///     package is up to date or when an install or removal is already running.
         /// </summary>
         /// <param name="token">Stops the update check or the following install; nothing is thrown when it does.</param>
-        /// <returns>Task that finishes after the update check and the install it triggered.</returns>
+        /// <returns>Task that finishes after the update check and the install request it triggered.</returns>
         [PublicAPI]
         public static async Task UpgradeAsync(CancellationToken token)
         {
@@ -417,6 +439,25 @@ namespace io.github.ykysnk.utils.Editor
             {
                 Interlocked.Exchange(ref _isWorking, 0);
             }
+        }
+
+        /// <summary>
+        ///     Splits a package identifier into its package name and optional <c>@version</c> suffix. A git URL that
+        ///     contains <c>@</c> elsewhere, such as <c>https://github.com/user/repo.git?path=/sub@1.2.3</c>, keeps its
+        ///     prefix intact.
+        /// </summary>
+        private static void SplitPackageIdentifier(string package, out string name, out string? version)
+        {
+            var at = package.LastIndexOf('@');
+            if (at > 0 && at < package.Length - 1 && char.IsDigit(package[at + 1]))
+            {
+                name = package.Substring(0, at);
+                version = package.Substring(at + 1);
+                return;
+            }
+
+            name = package;
+            version = null;
         }
 
         /// <summary>
