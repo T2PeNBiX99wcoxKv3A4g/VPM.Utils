@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.3..1.11.4) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- Install and remove all UPM packages in one request - ([55bea36](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/55bea364d0223afae0f1d8c4382f33beacc0c75f))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.11.4 - ([d7ae24e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/d7ae24e0ee769e862404c64ab6fe32cb1546e8f6))
+
+### Action
+
+- Update `CHANGELOG.md` - ([16d61a6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/16d61a6029a0b183c2f4e307ed4cec52a22379a2))
+
+
 ## [1.11.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.2..1.11.3) - 2026-12-02
 
 ### 🚜 Refactor
