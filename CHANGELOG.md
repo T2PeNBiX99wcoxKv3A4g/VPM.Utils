@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.4..1.12.0) - 2026-12-21
+
+### ⛰️  Features
+
+- *(editor)* Add wrappers for internal Unity gizmo, inspector and custom editor APIs - ([f45c0aa](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/f45c0aa7995ad75ae782ee7432fe5d4127058960))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.12.0 - ([056d244](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/056d2441a14343c37e8d05b62bb5068fc5179552))
+
+### Action
+
+- Update `CHANGELOG.md` - ([d189fd8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/d189fd889689446498589d5edd34fb929fa9432a))
+
+
 ## [1.11.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.3..1.11.4) - 2026-12-19
 
 ### 🐛 Bug Fixes
