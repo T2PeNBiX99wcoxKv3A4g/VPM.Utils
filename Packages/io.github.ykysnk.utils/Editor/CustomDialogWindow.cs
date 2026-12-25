@@ -22,6 +22,7 @@ namespace io.github.ykysnk.utils.Editor
         private DialogButton[]? _buttons;
         private int _dismissButtonIndex = -1;
         private int _modalResult = -1;
+        private bool _centerOnCreate;
         private Action<int>? _onButtonResult;
 
         private void OnDestroy()
@@ -43,6 +44,16 @@ namespace io.github.ykysnk.utils.Editor
 
             var tree = DialogView.BuildFrame(this, uxml!, _content);
             BuildButtons(tree);
+
+            if (_centerOnCreate)
+            {
+                _centerOnCreate = false;
+                // ShowModal presents its auxiliary window at the mouse position; reposition once the window exists.
+                rootVisualElement.schedule.Execute(() =>
+                {
+                    if (_content != null) position = CenteredPosition(_content.Size);
+                });
+            }
         }
 
         private void BuildButtons(VisualElement tree)
@@ -144,7 +155,7 @@ namespace io.github.ykysnk.utils.Editor
             CloseOpenDialog();
 
             var window = CreateWindow(title, content, buttons);
-            window.position = CenteredPosition(content.Size);
+            window._centerOnCreate = true;
             window.ShowModal();
             return window._modalResult;
         }
