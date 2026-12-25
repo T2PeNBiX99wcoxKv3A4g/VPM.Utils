@@ -72,10 +72,10 @@
       }
     },
     "io.github.ykysnk.ui-toolkit-patches": {
-      "version": "0.6.0",
+      "version": "0.6.1",
       "dependencies": {
         "io.github.ykysnk.localization": ">=1.1.0",
-        "io.github.ykysnk.utils": ">=1.13.0"
+        "io.github.ykysnk.utils": ">=1.14.0"
       }
     }
   }
