@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.16.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.15.0..1.16.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Add runtime patch sync and per-group unpatch - ([6ef50dc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/6ef50dc9f7bd1310ff05d736afdd84931397e77a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.16.0 - ([5adce7c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/5adce7c232977e15a59e4f0c7f76429c2396376f))
+
+
+## [1.15.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.14.0..1.15.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Improve reflection and patch utilities - ([666b2ee](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/666b2ee0e990703f6807fdab36c76b76297850c1))
+- Add constructor and reflection inspection helpers - ([5ab2720](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/5ab27209e7f8f8f20789efc92edc198a67b5ff8b))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.15.0 - ([a7ce872](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/a7ce872d2b3e4acde3adb9b08b8ef5191303434c))
+- Update project manifest - ([0fd3adc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/0fd3adcb682901a90e5411455d30867f22068445))
+
+### Action
+
+- Update `CHANGELOG.md` - ([d98e25b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/d98e25b14a1a8bf8213f9aa43a9b62f034605bbd))
+
+
 ## [1.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.13.0..1.14.0) - 2026-12-25
 
 ### ⛰️  Features
