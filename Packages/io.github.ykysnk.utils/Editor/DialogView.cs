@@ -39,17 +39,46 @@ namespace io.github.ykysnk.utils.Editor
             for (var i = 0; i < definitions.Count; i++)
             {
                 var index = i;
-                var definition = definitions[i];
-                var button = new Button(() => onPressed(index))
-                {
-                    text = definition.Text
-                };
-                button.AddToClassList("dialog-button");
-                button.AddToClassList(definition.Style == DialogButtonStyle.Primary
-                    ? "dialog-button--primary"
-                    : "dialog-button--secondary");
-                footer.Add(button);
+                footer.Add(CreateButton(definitions[i], () => onPressed(index)));
             }
+        }
+
+        private static Button CreateButton(DialogButton definition, Action onPressed)
+        {
+            var remaining = definition.WaitTime;
+            var button = new Button
+            {
+                text = remaining > 0 ? $"{definition.Text} ({remaining})" : definition.Text
+            };
+            button.AddToClassList("dialog-button");
+            button.AddToClassList(definition.Style == DialogButtonStyle.Primary
+                ? "dialog-button--primary"
+                : "dialog-button--secondary");
+
+            if (remaining > 0)
+            {
+                button.AddToClassList("dialog-button-wait");
+                button.schedule.Execute(() =>
+                {
+                    remaining--;
+                    if (remaining > 0)
+                    {
+                        button.text = $"{definition.Text} ({remaining})";
+                        return;
+                    }
+
+                    remaining = 0;
+                    button.text = definition.Text;
+                    button.RemoveFromClassList("dialog-button-wait");
+                }).Every(1000);
+            }
+
+            button.clicked += () =>
+            {
+                if (remaining > 0) return;
+                onPressed();
+            };
+            return button;
         }
 
         public static void RegisterEscape(VisualElement root, Action onEscape)

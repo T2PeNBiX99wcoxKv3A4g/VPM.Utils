@@ -22,12 +22,14 @@ namespace io.github.ykysnk.utils.Editor
         /// <param name="isCancel">
         ///     When true, dismissing a button dialog with Escape or the window close button chooses this button.
         /// </param>
+        /// <param name="waitTime">Seconds the button stays disabled before it can be pressed; zero disables the delay.</param>
         public DialogButton([NotNull] string text, DialogButtonStyle style = DialogButtonStyle.Secondary,
-            bool isCancel = false)
+            bool isCancel = false, int waitTime = 0)
         {
             Text = text ?? throw new ArgumentNullException(nameof(text));
             Style = style;
             IsCancel = isCancel;
+            WaitTime = Math.Max(0, waitTime);
         }
 
         /// <summary>Caption shown on the button.</summary>
@@ -39,13 +41,19 @@ namespace io.github.ykysnk.utils.Editor
         /// <summary>Whether dismissing the dialog without pressing a button chooses this button.</summary>
         public bool IsCancel { get; }
 
+        /// <summary>Seconds the button stays disabled before it can be pressed.</summary>
+        public int WaitTime { get; }
+
         /// <summary>Creates a quiet secondary button.</summary>
-        public static DialogButton Secondary([NotNull] string text) => new(text);
+        public static DialogButton Secondary([NotNull] string text, int waitTime = 0) => new(text,
+            DialogButtonStyle.Secondary, false, waitTime);
 
         /// <summary>Creates a filled primary button for the main action.</summary>
-        public static DialogButton Primary([NotNull] string text) => new(text, DialogButtonStyle.Primary);
+        public static DialogButton Primary([NotNull] string text, int waitTime = 0) => new(text,
+            DialogButtonStyle.Primary, false, waitTime);
 
         /// <summary>Creates a secondary button that is chosen when the dialog is dismissed.</summary>
-        public static DialogButton Cancel([NotNull] string text) => new(text, DialogButtonStyle.Secondary, true);
+        public static DialogButton Cancel([NotNull] string text, int waitTime = 0) => new(text,
+            DialogButtonStyle.Secondary, true, waitTime);
     }
 }

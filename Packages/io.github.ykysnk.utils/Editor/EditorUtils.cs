@@ -5,11 +5,28 @@ using JetBrains.Annotations;
 namespace io.github.ykysnk.utils.Editor
 {
     /// <summary>
-    ///     Message dialog helpers that wrap <see cref="CustomDialogWindow" />.
+    ///     Dialog helpers that wrap <see cref="CustomDialogWindow" />. All variants use the same multi-button window;
+    ///     the Ok/Cancel helpers map their two buttons onto it.
     /// </summary>
     [PublicAPI]
     public static class EditorUtils
     {
+        private static DialogButton[] CreateDefaultButtons(string ok, string cancel, int waitTime, out int okIndex)
+        {
+            if (string.IsNullOrEmpty(cancel))
+            {
+                okIndex = 0;
+                return new[] { DialogButton.Primary(ok, waitTime) };
+            }
+
+            okIndex = 1;
+            return new[]
+            {
+                DialogButton.Cancel(cancel),
+                DialogButton.Primary(ok, waitTime)
+            };
+        }
+
         /// <summary>
         ///     Shows the dialog and returns a task that resolves to <c>true</c> when Ok is pressed and <c>false</c> when
         ///     Cancel is pressed or the window is closed without a choice.
@@ -34,16 +51,13 @@ namespace io.github.ykysnk.utils.Editor
         /// <param name="cancel">Caption of the cancel button; an empty string hides the button.</param>
         /// <param name="waitTime">Seconds the Ok button stays disabled; zero disables the delay.</param>
         /// <returns>Task resolving to the user's answer.</returns>
-        public static async Task<bool> DisplayDialogAsync(string title, DialogContent content,
+        public static Task<bool> DisplayDialogAsync(string title, DialogContent content,
             string ok = "OK", string cancel = "", int waitTime = 0)
         {
+            var buttons = CreateDefaultButtons(ok, cancel, waitTime, out var okIndex);
             var tcs = new TaskCompletionSource<bool>();
-
-            CustomDialogWindow.Show(title, content, ok, cancel, waitTime,
-                () => tcs.TrySetResult(true),
-                () => tcs.TrySetResult(false));
-
-            return await tcs.Task;
+            CustomDialogWindow.ShowButtons(title, content, buttons, index => tcs.TrySetResult(index == okIndex));
+            return tcs.Task;
         }
 
         /// <summary>
@@ -77,10 +91,15 @@ namespace io.github.ykysnk.utils.Editor
         /// </param>
         /// <param name="waitTime">Seconds the Ok button stays disabled; zero disables the delay.</param>
         public static void DisplayDialog(string title, DialogContent content, string ok = "OK", string cancel = "",
-            Action? onOk = null, Action? onCancel = null, int waitTime = 0) =>
-            CustomDialogWindow.Show(title, content, ok, cancel, waitTime,
-                () => onOk?.Invoke(),
-                () => onCancel?.Invoke());
+            Action? onOk = null, Action? onCancel = null, int waitTime = 0)
+        {
+            var buttons = CreateDefaultButtons(ok, cancel, waitTime, out var okIndex);
+            CustomDialogWindow.ShowButtons(title, content, buttons, index =>
+            {
+                if (index == okIndex) onOk?.Invoke();
+                else onCancel?.Invoke();
+            });
+        }
 
         /// <summary>
         ///     Shows a non-modal dialog with custom buttons and returns a task that resolves to the index of the chosen
