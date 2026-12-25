@@ -52,9 +52,12 @@ namespace io.github.ykysnk.utils.Editor.Patches
     ///     The concrete patch group; it supplies the shared instance and the type whose nested classes are patched.
     /// </typeparam>
     [PublicAPI]
-    public abstract class Patch<T> : IPatch, ILogger where T : Patch<T>, new()
+    public abstract class Patch<T> : IPatch, IPatchRuntime, ILogger where T : Patch<T>, new()
     {
         private static readonly Lazy<T> InstanceInternal = new(() => new(), LazyThreadSafetyMode.ExecutionAndPublication);
+        private readonly object _appliedLock = new();
+        private readonly Dictionary<string, List<AppliedHarmonyPatch>> _appliedHarmonyPatches = new();
+        private readonly Dictionary<string, List<AppliedReversePatch>> _appliedReversePatches = new();
 
         /// <summary>
         ///     Lazily created instance, for callers outside the patching pass; the framework creates its own
@@ -251,12 +254,16 @@ namespace io.github.ykysnk.utils.Editor.Patches
         {
             var patchMethods = PatchMethods.ToArray();
             var reversePatchMethods = ReversePatchMethods.ToArray();
+            var harmonyId = harmony.Id;
 
             foreach (var patchMethod in patchMethods)
             {
                 try
                 {
                     patchMethod.Patch(harmony);
+                    if (patchMethod is IPatchMethodTracking tracking &&
+                        tracking.LastAppliedPatch is { } applied)
+                        RecordApplied(harmonyId, applied);
                 }
                 catch (Exception exception)
                 {
@@ -270,12 +277,102 @@ namespace io.github.ykysnk.utils.Editor.Patches
                 try
                 {
                     reversePatchMethod.Patch(harmony);
+                    if (reversePatchMethod is IReversePatchMethodTracking tracking &&
+                        tracking.LastAppliedReversePatch is { } applied)
+                        RecordApplied(harmonyId, applied);
                 }
                 catch (Exception exception)
                 {
                     Utils.LogError(reversePatchMethod.DisplayName,
                         $"Failed to apply reverse patch: {exception.Message}\n{exception.StackTrace}");
                 }
+            }
+        }
+
+        private void RecordApplied(string harmonyId, AppliedHarmonyPatch applied)
+        {
+            lock (_appliedLock)
+            {
+                if (!_appliedHarmonyPatches.TryGetValue(harmonyId, out var list))
+                {
+                    list = new List<AppliedHarmonyPatch>();
+                    _appliedHarmonyPatches[harmonyId] = list;
+                }
+
+                list.Add(applied);
+            }
+        }
+
+        private void RecordApplied(string harmonyId, AppliedReversePatch applied)
+        {
+            lock (_appliedLock)
+            {
+                if (!_appliedReversePatches.TryGetValue(harmonyId, out var list))
+                {
+                    list = new List<AppliedReversePatch>();
+                    _appliedReversePatches[harmonyId] = list;
+                }
+
+                list.Add(applied);
+            }
+        }
+
+        /// <summary>Removes every Harmony patch this group applied with <paramref name="harmony" />.</summary>
+        /// <param name="harmony">
+        ///     The Harmony instance that applied the group; normally the loader's <see cref="IPatch.ThisHarmony" />.
+        /// </param>
+        public void Unapply(Harmony harmony)
+        {
+            if (harmony == null) return;
+
+            List<AppliedHarmonyPatch>? harmonyPatches;
+            List<AppliedReversePatch>? reversePatches;
+            lock (_appliedLock)
+            {
+                _appliedHarmonyPatches.TryGetValue(harmony.Id, out harmonyPatches);
+                _appliedHarmonyPatches.Remove(harmony.Id);
+                _appliedReversePatches.TryGetValue(harmony.Id, out reversePatches);
+                _appliedReversePatches.Remove(harmony.Id);
+            }
+
+            if (harmonyPatches != null)
+            {
+                foreach (var applied in harmonyPatches)
+                {
+                    Unpatch(harmony, applied.Original, applied.Prefix);
+                    Unpatch(harmony, applied.Original, applied.Postfix);
+                    Unpatch(harmony, applied.Original, applied.Transpiler);
+                    Unpatch(harmony, applied.Original, applied.Finalizer);
+                }
+            }
+
+            if (reversePatches == null) return;
+            foreach (var applied in reversePatches)
+            {
+                try
+                {
+                    harmony.Unpatch(applied.Reverse, HarmonyPatchType.All, harmony.Id);
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(Patch), $"Failed to remove reverse patch '{applied.Reverse.Name}': {exception.Message}");
+                }
+            }
+        }
+
+        void IPatchRuntime.Unapply(Harmony harmony) => Unapply(harmony);
+
+        private static void Unpatch(Harmony harmony, MethodBase original, MethodInfo? patch)
+        {
+            if (patch == null) return;
+            try
+            {
+                harmony.Unpatch(original, patch);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(Patch),
+                    $"Failed to remove patch method '{patch.Name}' from '{original.DeclaringType?.FullName}.{original.Name}': {exception.Message}");
             }
         }
     }

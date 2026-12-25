@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using HarmonyLib;
 using io.github.ykysnk.utils.NonUdon.Logger;
@@ -54,6 +55,9 @@ namespace io.github.ykysnk.utils.Editor.Patches
     public abstract class PatchLoader<T> : IPatchLoader, ILogger where T : PatchLoader<T>, new()
     {
         private static readonly Lazy<T> InstanceInternal = new(() => new(), LazyThreadSafetyMode.ExecutionAndPublication);
+        private static readonly object PatchRegistryLock = new();
+        private static readonly List<IPatch> RegisteredPatches = new();
+        private static readonly HashSet<IPatch> RegisteredPatchSet = new();
 
         /// <summary>
         ///     Lazily created instance, for callers outside the patching pass; the framework creates its own
@@ -232,25 +236,156 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// </exception>
         protected void Run(IPatch patch)
         {
-            var harmony = ThisHarmony ?? throw new InvalidOperationException(
-                $"Patch loader '{DisplayName}' was used before PatchCore assigned its Harmony instance.");
-
+            if (patch == null) throw new ArgumentNullException(nameof(patch));
+            var harmony = RequireHarmony();
+            Register(patch);
             patch.ThisHarmony = harmony;
             patch.Run(harmony);
         }
 
         /// <summary>
         ///     Removes every patch applied by this loader's Harmony instance, so the loader can re-run its patch
-        ///     groups with fresh settings.
+        ///     groups with fresh settings. Registered groups stay registered for later <see cref="Sync" /> calls.
         /// </summary>
         /// <exception cref="InvalidOperationException">
         ///     The loader has no Harmony instance yet, i.e. it was used before <c>PatchCore</c> loaded it.
         /// </exception>
         protected void UnpatchAll()
         {
-            var harmony = ThisHarmony ?? throw new InvalidOperationException(
-                $"Patch loader '{DisplayName}' was used before PatchCore assigned its Harmony instance.");
+            var harmony = RequireHarmony();
+            UnpatchRegistered(harmony);
             harmony.UnpatchAll(harmony.Id);
+        }
+
+        /// <summary>
+        ///     Re-evaluates every group registered through <see cref="Run(IPatch)" />: removes their applied patches
+        ///     and applies only the groups whose <see cref="IPatch.Enabled" /> is currently true.
+        /// </summary>
+        protected void Sync()
+        {
+            var harmony = RequireHarmony();
+            UnpatchRegistered(harmony);
+            harmony.UnpatchAll(harmony.Id);
+            ReapplyRegistered(harmony);
+        }
+
+        /// <summary>
+        ///     Re-evaluates one patch group: removes only its applied patches, then applies it again when
+        ///     <see cref="IPatch.Enabled" /> is true.
+        /// </summary>
+        /// <param name="patch">The group to refresh; custom non-<see cref="Patch{T}" /> groups fall back to a full sync.</param>
+        protected void Sync(IPatch patch)
+        {
+            if (patch == null) throw new ArgumentNullException(nameof(patch));
+            var harmony = RequireHarmony();
+            Register(patch);
+
+            if (patch is IPatchRuntime runtime)
+            {
+                TryUnapply(patch, runtime, harmony);
+                ApplyGroup(harmony, patch);
+                return;
+            }
+
+            UnpatchRegistered(harmony);
+            harmony.UnpatchAll(harmony.Id);
+            ReapplyRegistered(harmony);
+        }
+
+        /// <summary>
+        ///     Removes the patches of one patch group without applying it again.
+        /// </summary>
+        /// <param name="patch">
+        ///     The group to remove; custom non-<see cref="Patch{T}" /> groups fall back to removing all loader patches
+        ///     and reapplying the other registered groups.
+        /// </param>
+        protected void Unapply(IPatch patch)
+        {
+            if (patch == null) throw new ArgumentNullException(nameof(patch));
+            var harmony = RequireHarmony();
+
+            if (patch is IPatchRuntime runtime)
+            {
+                TryUnapply(patch, runtime, harmony);
+                return;
+            }
+
+            UnpatchRegistered(harmony);
+            harmony.UnpatchAll(harmony.Id);
+            ReapplyRegistered(harmony, patch);
+        }
+
+        /// <summary>Alias of <see cref="Sync()" /> for callers that describe the operation as a reload.</summary>
+        protected void Reload() => Sync();
+
+        /// <summary>Alias of <see cref="Sync(IPatch)" /> for callers that describe the operation as a reload.</summary>
+        protected void Reload(IPatch patch) => Sync(patch);
+
+        private Harmony RequireHarmony() =>
+            ThisHarmony ?? throw new InvalidOperationException(
+                $"Patch loader '{DisplayName}' was used before PatchCore assigned its Harmony instance.");
+
+        private static void Register(IPatch patch)
+        {
+            lock (PatchRegistryLock)
+            {
+                if (RegisteredPatchSet.Add(patch)) RegisteredPatches.Add(patch);
+            }
+        }
+
+        private void ApplyGroup(Harmony harmony, IPatch patch)
+        {
+            try
+            {
+                patch.ThisHarmony = harmony;
+                patch.Run(harmony);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogError(DisplayName,
+                    $"Failed to apply patch group ({patch.GetType().Name}): {exception.Message}\n{exception.StackTrace}");
+            }
+        }
+
+        private void ReapplyRegistered(Harmony harmony, IPatch? skip = null)
+        {
+            IPatch[] patches;
+            lock (PatchRegistryLock)
+            {
+                patches = RegisteredPatches.ToArray();
+            }
+
+            foreach (var patch in patches)
+            {
+                if (!ReferenceEquals(patch, skip)) ApplyGroup(harmony, patch);
+            }
+        }
+
+        private void UnpatchRegistered(Harmony harmony)
+        {
+            IPatch[] patches;
+            lock (PatchRegistryLock)
+            {
+                patches = RegisteredPatches.ToArray();
+            }
+
+            foreach (var patch in patches)
+            {
+                if (patch is IPatchRuntime runtime) TryUnapply(patch, runtime, harmony);
+            }
+        }
+
+        private void TryUnapply(IPatch patch, IPatchRuntime runtime, Harmony harmony)
+        {
+            try
+            {
+                runtime.Unapply(harmony);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(DisplayName,
+                    $"Failed to remove patch group ({patch.GetType().Name}): {exception.Message}");
+            }
         }
     }
 }

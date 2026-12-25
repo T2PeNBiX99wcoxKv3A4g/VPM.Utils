@@ -83,9 +83,12 @@ namespace io.github.ykysnk.utils.Editor.Patches
     /// </summary>
     /// <typeparam name="T">The concrete patch class, used for the shared instance and for method lookup.</typeparam>
     [PublicAPI]
-    public abstract class PatchMethod<T> : IPatchMethod, ILogger where T : PatchMethod<T>, new()
+    public abstract class PatchMethod<T> : IPatchMethod, IPatchMethodTracking, ILogger where T : PatchMethod<T>, new()
     {
         private static readonly Lazy<T> InstanceInternal = new(() => new(), LazyThreadSafetyMode.ExecutionAndPublication);
+        private AppliedHarmonyPatch? _lastAppliedPatch;
+
+        AppliedHarmonyPatch? IPatchMethodTracking.LastAppliedPatch => _lastAppliedPatch;
 
         /// <summary>
         ///     Lazily created instance, for callers outside the patching pass; the framework instantiates the patch
@@ -328,6 +331,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
             if (!Prepare(original, harmony)) return;
 
             Exception? exception = null;
+            _lastAppliedPatch = null;
 
             try
             {
@@ -337,6 +341,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
                     postfix == null ? null : new HarmonyMethod(postfix, Priority, Before, After, Debug),
                     transpiler == null ? null : new HarmonyMethod(transpiler, Priority, Before, After, Debug),
                     finalizer == null ? null : new HarmonyMethod(finalizer, Priority, Before, After, Debug));
+                _lastAppliedPatch = new AppliedHarmonyPatch(original, prefix, postfix, transpiler, finalizer);
             }
             catch (Exception ex)
             {

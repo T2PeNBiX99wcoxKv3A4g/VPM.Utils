@@ -9,6 +9,47 @@ using UnityEditor;
 
 namespace io.github.ykysnk.utils.Editor.Patches
 {
+    internal readonly struct AppliedHarmonyPatch
+    {
+        internal readonly MethodBase Original;
+        internal readonly MethodInfo? Prefix;
+        internal readonly MethodInfo? Postfix;
+        internal readonly MethodInfo? Transpiler;
+        internal readonly MethodInfo? Finalizer;
+
+        internal AppliedHarmonyPatch(MethodBase original, MethodInfo? prefix, MethodInfo? postfix,
+            MethodInfo? transpiler, MethodInfo? finalizer)
+        {
+            Original = original;
+            Prefix = prefix;
+            Postfix = postfix;
+            Transpiler = transpiler;
+            Finalizer = finalizer;
+        }
+    }
+
+    internal readonly struct AppliedReversePatch
+    {
+        internal readonly MethodInfo Reverse;
+
+        internal AppliedReversePatch(MethodInfo reverse) => Reverse = reverse;
+    }
+
+    internal interface IPatchMethodTracking
+    {
+        AppliedHarmonyPatch? LastAppliedPatch { get; }
+    }
+
+    internal interface IReversePatchMethodTracking
+    {
+        AppliedReversePatch? LastAppliedReversePatch { get; }
+    }
+
+    internal interface IPatchRuntime
+    {
+        void Unapply(Harmony harmony);
+    }
+
     [InitializeOnLoad]
     internal static class PatchCore
     {

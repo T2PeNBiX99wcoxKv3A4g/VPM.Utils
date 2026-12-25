@@ -89,9 +89,13 @@ namespace io.github.ykysnk.utils.Editor.Patches
     ///     The concrete reverse patch class, used for the shared instance and for method lookup.
     /// </typeparam>
     [PublicAPI]
-    public abstract class ReversePatchMethod<T> : IReversePatchMethod, ILogger where T : ReversePatchMethod<T>, new()
+    public abstract class ReversePatchMethod<T> : IReversePatchMethod, IReversePatchMethodTracking, ILogger
+        where T : ReversePatchMethod<T>, new()
     {
         private static readonly Lazy<T> InstanceInternal = new(() => new(), LazyThreadSafetyMode.ExecutionAndPublication);
+        private AppliedReversePatch? _lastAppliedReversePatch;
+
+        AppliedReversePatch? IReversePatchMethodTracking.LastAppliedReversePatch => _lastAppliedReversePatch;
 
         /// <summary>
         ///     Lazily created instance, for callers outside the patching pass; the framework instantiates the reverse
@@ -332,11 +336,13 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
             var reverseTranspiler = TargetTranspiler;
             Exception? exception = null;
+            _lastAppliedReversePatch = null;
 
             try
             {
                 Harmony.ReversePatch(original, new(reverse, Priority, Before, After, Debug),
                     reverseTranspiler == null ? GetTranspiler(reverse) : reverseTranspiler);
+                _lastAppliedReversePatch = new AppliedReversePatch(reverse);
             }
             catch (Exception ex)
             {
