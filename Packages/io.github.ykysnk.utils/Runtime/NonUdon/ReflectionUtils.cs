@@ -25,6 +25,8 @@ public static class ReflectionUtils
     private static readonly ConcurrentDictionary<(Type Type, string Name), MethodInfo?> MethodCache = new();
     private static readonly ConcurrentDictionary<(Type Type, string Name), PropertyInfo?> PropertyCache = new();
     private static readonly ConcurrentDictionary<Type, MethodInfo[]> DeclaredMethodCache = new();
+    private static readonly ConcurrentDictionary<Type, Type[]> InterfaceCache = new();
+    private static readonly ConcurrentDictionary<MethodBase, Type[]> ParameterTypeCache = new();
     private static readonly ConcurrentDictionary<string, Type> TypeCache = new();
 
     /// <summary>
@@ -49,6 +51,133 @@ public static class ReflectionUtils
                 $"Failed to instantiate class of type {type}: {e.Message}\n{e.StackTrace}");
             return default;
         }
+    }
+
+    /// <summary>
+    ///     Creates an instance of <paramref name="type" /> through the public or non-public constructor that accepts
+    ///     <paramref name="args" /> and casts it to <typeparamref name="T" />. A missing constructor, a throwing
+    ///     constructor or a failing cast returns <c>false</c> instead of throwing.
+    /// </summary>
+    /// <param name="type">The concrete type to instantiate; <see langword="null" /> returns <c>false</c>.</param>
+    /// <param name="args">Constructor arguments; <see langword="null" /> is treated as no arguments.</param>
+    /// <param name="instance">
+    ///     The new instance when the method returns <c>true</c>; otherwise <c>default</c>.
+    /// </param>
+    /// <typeparam name="T">Type to cast the created instance to.</typeparam>
+    /// <returns><c>true</c> when a matching constructor was invoked and produced a <typeparamref name="T" />.</returns>
+    public static bool TryInstantiate<T>(Type? type, object?[]? args, out T? instance)
+    {
+        instance = default;
+        if (type == null) return false;
+
+        try
+        {
+            var arguments = args ?? Array.Empty<object?>();
+            var constructor = FindConstructor(type, arguments);
+            if (constructor == null) return false;
+            var value = constructor.Invoke(arguments);
+            if (value is not T typed) return false;
+            instance = typed;
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private static ConstructorInfo? FindConstructor(Type type, object?[] args)
+    {
+        ConstructorInfo? best = null;
+        var bestScore = -1;
+        var constructors = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        foreach (var candidate in constructors)
+        {
+            var parameters = candidate.GetParameters();
+            if (parameters.Length != args.Length) continue;
+
+            var matches = true;
+            var score = 0;
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                var argument = args[i];
+                var parameterType = parameters[i].ParameterType;
+                if (argument == null)
+                {
+                    if (parameterType.IsValueType && Nullable.GetUnderlyingType(parameterType) == null)
+                    {
+                        matches = false;
+                        break;
+                    }
+
+                    continue;
+                }
+
+                if (parameterType == argument.GetType())
+                    score += 2;
+                else if (parameterType.IsInstanceOfType(argument))
+                    score += 1;
+                else
+                {
+                    matches = false;
+                    break;
+                }
+            }
+
+            if (!matches || score <= bestScore) continue;
+            best = candidate;
+            bestScore = score;
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    ///     Returns the interfaces implemented by <paramref name="type" />. The result is cached per type; a missing type
+    ///     or one whose interfaces cannot be read yields an empty array instead of throwing.
+    /// </summary>
+    /// <param name="type">Type to inspect; <see langword="null" /> yields an empty array.</param>
+    /// <returns>The implemented interfaces, or an empty array when none can be read.</returns>
+    public static Type[] GetInterfaces(Type? type)
+    {
+        if (type == null) return Array.Empty<Type>();
+        return InterfaceCache.GetOrAdd(type, static t =>
+        {
+            try
+            {
+                return t.GetInterfaces();
+            }
+            catch (Exception)
+            {
+                return Array.Empty<Type>();
+            }
+        });
+    }
+
+    /// <summary>
+    ///     Returns the parameter types of <paramref name="method" /> in declaration order. The result is cached per
+    ///     method; a missing method or one whose parameters cannot be read yields an empty array instead of throwing.
+    /// </summary>
+    /// <param name="method">Method to inspect; <see langword="null" /> yields an empty array.</param>
+    /// <returns>The parameter types, or an empty array when none can be read.</returns>
+    public static Type[] GetParameterTypes(MethodBase? method)
+    {
+        if (method == null) return Array.Empty<Type>();
+        return ParameterTypeCache.GetOrAdd(method, static m =>
+        {
+            try
+            {
+                var parameters = m.GetParameters();
+                var types = new Type[parameters.Length];
+                for (var i = 0; i < parameters.Length; i++)
+                    types[i] = parameters[i].ParameterType;
+                return types;
+            }
+            catch (Exception)
+            {
+                return Array.Empty<Type>();
+            }
+        });
     }
 
     /// <summary>
