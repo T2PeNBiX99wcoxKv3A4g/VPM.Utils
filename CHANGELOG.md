@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.13.0..1.14.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Add centered editor window extension methods - ([6d99fe4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/6d99fe407f56cf5f160f5e19257449b61d25fead))
+
+### 🐛 Bug Fixes
+
+- Center modal dialogs after creation - ([a6753e0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/a6753e0ecb770cda2326692bb19d7bb6496e8f2f))
+
+### ⚙️ Miscellaneous Tasks
+
+- Update project manifests - ([108befb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/108befb2616d918e30725f0ab5d385f3de338874))
+- Release 1.14.0 - ([90facad](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/90facadb25eaa7b2c573fccb59735d30cd57b2d2))
+
+### Action
+
+- Update `CHANGELOG.md` - ([8b78e1b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/8b78e1b1bd3783f7f1544ae95f3e2fe2c7ae38da))
+
+
 ## [1.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.12.0..1.13.0) - 2026-12-25
 
 ### ⛰️  Features
