@@ -1,4 +1,5 @@
 using System;
+using io.github.ykysnk.utils.Editor.Extensions;
 using JetBrains.Annotations;
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +23,6 @@ namespace io.github.ykysnk.utils.Editor
         private DialogButton[]? _buttons;
         private int _dismissButtonIndex = -1;
         private int _modalResult = -1;
-        private bool _centerOnCreate;
         private Action<int>? _onButtonResult;
 
         private void OnDestroy()
@@ -44,16 +44,6 @@ namespace io.github.ykysnk.utils.Editor
 
             var tree = DialogView.BuildFrame(this, uxml!, _content);
             BuildButtons(tree);
-
-            if (_centerOnCreate)
-            {
-                _centerOnCreate = false;
-                // ShowModal presents its auxiliary window at the mouse position; reposition once the window exists.
-                rootVisualElement.schedule.Execute(() =>
-                {
-                    if (_content != null) position = CenteredPosition(_content.Size);
-                });
-            }
         }
 
         private void BuildButtons(VisualElement tree)
@@ -89,19 +79,6 @@ namespace io.github.ykysnk.utils.Editor
             window._buttons = buttons;
             window._dismissButtonIndex = Array.FindIndex(buttons, button => button.IsCancel);
             window._modalResult = window._dismissButtonIndex;
-
-            var size = content.Size;
-            window.minSize = size;
-            window.maxSize = size;
-        }
-
-        private static Rect CenteredPosition(Vector2 size)
-        {
-            var main = EditorGUIUtility.GetMainWindowPosition();
-            return new Rect(
-                main.x + (main.width - size.x) * 0.5f,
-                main.y + (main.height - size.y) * 0.5f,
-                size.x, size.y);
         }
 
         private static CustomDialogWindow CreateWindow(string title, DialogContent content, DialogButton[] buttons)
@@ -136,8 +113,7 @@ namespace io.github.ykysnk.utils.Editor
 
             var window = CreateWindow(title, content, buttons);
             window._onButtonResult = onResult;
-            window.ShowUtility();
-            window.position = CenteredPosition(content.Size);
+            window.ShowUtilityCentered(content.Size);
         }
 
         /// <summary>
@@ -155,8 +131,7 @@ namespace io.github.ykysnk.utils.Editor
             CloseOpenDialog();
 
             var window = CreateWindow(title, content, buttons);
-            window._centerOnCreate = true;
-            window.ShowModal();
+            window.ShowModalCentered(content.Size);
             return window._modalResult;
         }
     }
