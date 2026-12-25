@@ -84,30 +84,28 @@ namespace io.github.ykysnk.utils.Editor
 
         /// <summary>
         ///     Shows a blocking custom dialog with a message and returns the index of the pressed button. The Editor is
-        ///     blocked until a button is pressed or the window is closed; closing the window without pressing a button
-        ///     returns <paramref name="cancelIndex" />.
+        ///     blocked until a button is pressed or the window is closed. The first button marked
+        ///     <see cref="DialogButton.IsCancel" /> is returned when the dialog is dismissed with Escape or the window
+        ///     close button; when no button is marked, dismissal returns -1.
         /// </summary>
         /// <param name="title">Window title, also used for the title bar icon.</param>
         /// <param name="message">Text shown in the window.</param>
         /// <param name="buttons">Buttons in display order.</param>
-        /// <param name="cancelIndex">Index returned when the dialog is dismissed without a button; -1 for none.</param>
-        /// <returns>Index of the pressed button, or <paramref name="cancelIndex" /> when dismissed.</returns>
-        public static int DisplayModalDialog(string title, string message, [NotNull] DialogButton[] buttons,
-            int cancelIndex = -1) =>
-            DisplayModalDialog(title, new MessageDialogContent(message), buttons, cancelIndex);
+        /// <returns>Index of the pressed button, the cancel button index when dismissed, or -1.</returns>
+        public static int DisplayModalDialog(string title, string message, params DialogButton[] buttons) =>
+            DisplayModalDialog(title, new MessageDialogContent(message), buttons);
 
         /// <summary>
         ///     Shows a blocking custom dialog with a custom body and returns the index of the pressed button. The Editor
-        ///     is blocked until a button is pressed or the window is closed; closing the window without pressing a
-        ///     button returns <paramref name="cancelIndex" />.
+        ///     is blocked until a button is pressed or the window is closed. The first button marked
+        ///     <see cref="DialogButton.IsCancel" /> is returned when the dialog is dismissed with Escape or the window
+        ///     close button; when no button is marked, dismissal returns -1.
         /// </summary>
         /// <param name="title">Window title, also used for the title bar icon.</param>
         /// <param name="content">Body of the dialog, built when the window opens.</param>
         /// <param name="buttons">Buttons in display order.</param>
-        /// <param name="cancelIndex">Index returned when the dialog is dismissed without a button; -1 for none.</param>
-        /// <returns>Index of the pressed button, or <paramref name="cancelIndex" /> when dismissed.</returns>
-        public static int DisplayModalDialog(string title, DialogContent content, [NotNull] DialogButton[] buttons,
-            int cancelIndex = -1) =>
-            CustomDialogWindow.ShowModal(title, content, buttons, cancelIndex);
+        /// <returns>Index of the pressed button, the cancel button index when dismissed, or -1.</returns>
+        public static int DisplayModalDialog(string title, DialogContent content, params DialogButton[] buttons) =>
+            CustomDialogWindow.ShowModal(title, content, buttons);
     }
 }
