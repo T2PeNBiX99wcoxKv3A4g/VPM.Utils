@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.12.0..1.13.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Add non-modal custom button dialogs - ([efbfa1a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/efbfa1a85d802d5762b8da828def6b9c5135e820))
+- Add blocking multi-button custom dialogs - ([45bc7dc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/45bc7dc44edbfa545828f7c54507fefcab9efdc5))
+
+### 🚜 Refactor
+
+- Unify default dialog buttons with button window - ([eeb8937](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/eeb89374b6f356313a28e528f610ec541a2b1278))
+- Modularize custom dialog API - ([37c5043](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/37c5043e3908923d4a2dc0cc04629721d9c4a3ab))
+
+### ⚙️ Miscellaneous Tasks
+
+- Update project manifests - ([a389b6e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/a389b6eb8eac2d8092bf8e6f17024043cafd3d04))
+- Release 1.13.0 - ([77a0c91](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/77a0c919ec56d7547a1d8cace0920d33c2a5ab8e))
+- Update project manifests - ([88ab91b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/88ab91bf623a44e6053cfd7136ddb9736ddecc52))
+
+### Action
+
+- Update `CHANGELOG.md` - ([f51df12](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/f51df12147a4adb170caf7e5befcf8eadf47752b))
+
+
 ## [1.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.11.4..1.12.0) - 2026-12-21
 
 ### ⛰️  Features
