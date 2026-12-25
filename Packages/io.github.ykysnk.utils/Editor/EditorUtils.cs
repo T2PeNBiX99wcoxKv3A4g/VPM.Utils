@@ -81,5 +81,33 @@ namespace io.github.ykysnk.utils.Editor
             CustomDialogWindow.Show(title, content, ok, cancel, waitTime,
                 () => onOk?.Invoke(),
                 () => onCancel?.Invoke());
+
+        /// <summary>
+        ///     Shows a blocking custom dialog with a message and returns the index of the pressed button. The Editor is
+        ///     blocked until a button is pressed or the window is closed; closing the window without pressing a button
+        ///     returns <paramref name="cancelIndex" />.
+        /// </summary>
+        /// <param name="title">Window title, also used for the title bar icon.</param>
+        /// <param name="message">Text shown in the window.</param>
+        /// <param name="buttons">Buttons in display order.</param>
+        /// <param name="cancelIndex">Index returned when the dialog is dismissed without a button; -1 for none.</param>
+        /// <returns>Index of the pressed button, or <paramref name="cancelIndex" /> when dismissed.</returns>
+        public static int DisplayModalDialog(string title, string message, [NotNull] DialogButton[] buttons,
+            int cancelIndex = -1) =>
+            DisplayModalDialog(title, new MessageDialogContent(message), buttons, cancelIndex);
+
+        /// <summary>
+        ///     Shows a blocking custom dialog with a custom body and returns the index of the pressed button. The Editor
+        ///     is blocked until a button is pressed or the window is closed; closing the window without pressing a
+        ///     button returns <paramref name="cancelIndex" />.
+        /// </summary>
+        /// <param name="title">Window title, also used for the title bar icon.</param>
+        /// <param name="content">Body of the dialog, built when the window opens.</param>
+        /// <param name="buttons">Buttons in display order.</param>
+        /// <param name="cancelIndex">Index returned when the dialog is dismissed without a button; -1 for none.</param>
+        /// <returns>Index of the pressed button, or <paramref name="cancelIndex" /> when dismissed.</returns>
+        public static int DisplayModalDialog(string title, DialogContent content, [NotNull] DialogButton[] buttons,
+            int cancelIndex = -1) =>
+            CustomDialogWindow.ShowModal(title, content, buttons, cancelIndex);
     }
 }
