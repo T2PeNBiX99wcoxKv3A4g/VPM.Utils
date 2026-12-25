@@ -68,19 +68,26 @@ namespace io.github.ykysnk.utils.Editor.Patches
         /// <summary>The Harmony instance of the owning loader, or <see langword="null" /> before it is assigned.</summary>
         protected Harmony? ThisHarmony { get; set; }
 
-        private static IEnumerable<Type> PatchMethodTypes => ThisType
+        private static readonly Type[] PatchMethodTypes = ThisType
             .GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic)
-            .Where(t => typeof(IPatchMethod).IsAssignableFrom(t));
+            .Where(t => typeof(IPatchMethod).IsAssignableFrom(t) && !t.IsAbstract &&
+                        !t.ContainsGenericParameters)
+            .OrderBy(t => t.MetadataToken)
+            .ToArray();
 
-        private static IEnumerable<Type> ReversePatchMethodTypes => ThisType
+        private static readonly Type[] ReversePatchMethodTypes = ThisType
             .GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic)
-            .Where(t => typeof(IReversePatchMethod).IsAssignableFrom(t));
+            .Where(t => typeof(IReversePatchMethod).IsAssignableFrom(t) && !t.IsAbstract &&
+                        !t.ContainsGenericParameters)
+            .OrderBy(t => t.MetadataToken)
+            .ToArray();
 
         private static IEnumerable<IPatchMethod> PatchMethods =>
             PatchMethodTypes.Select(ReflectionUtils.Instantiate<IPatchMethod>).Where(x => x != null)!;
 
         private static IEnumerable<IReversePatchMethod> ReversePatchMethods =>
-            ReversePatchMethodTypes.Select(ReflectionUtils.Instantiate<IReversePatchMethod>).Where(x => x != null)!;
+            ReversePatchMethodTypes.Select(ReflectionUtils.Instantiate<IReversePatchMethod>)
+                .Where(x => x != null)!;
 
         /// <inheritdoc />
         /// <param name="message">The value to write; it is prefixed with <see cref="DisplayName" />.</param>
@@ -226,7 +233,17 @@ namespace io.github.ykysnk.utils.Editor.Patches
         internal void Run(Harmony harmony)
         {
             if (!Enabled) return;
-            Execute(harmony);
+
+            try
+            {
+                Execute(harmony);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogError(DisplayName,
+                    $"Failed to execute patch group setup: {exception.Message}\n{exception.StackTrace}");
+            }
+
             PatchAll(harmony);
         }
 
@@ -236,10 +253,30 @@ namespace io.github.ykysnk.utils.Editor.Patches
             var reversePatchMethods = ReversePatchMethods.ToArray();
 
             foreach (var patchMethod in patchMethods)
-                patchMethod.Patch(harmony);
+            {
+                try
+                {
+                    patchMethod.Patch(harmony);
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogError(patchMethod.DisplayName,
+                        $"Failed to apply patch: {exception.Message}\n{exception.StackTrace}");
+                }
+            }
 
             foreach (var reversePatchMethod in reversePatchMethods)
-                reversePatchMethod.Patch(harmony);
+            {
+                try
+                {
+                    reversePatchMethod.Patch(harmony);
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogError(reversePatchMethod.DisplayName,
+                        $"Failed to apply reverse patch: {exception.Message}\n{exception.StackTrace}");
+                }
+            }
         }
     }
 }

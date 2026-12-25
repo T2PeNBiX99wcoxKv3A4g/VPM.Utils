@@ -11,8 +11,8 @@ namespace io.github.ykysnk.utils.NonUdon;
 
 /// <summary>
 ///     Cached reflection lookups for fields, properties and methods, and compiled delegates built from them.
-///     Lookups cover public and non-public instance and static members of the given type; private members that exist
-///     only on a base type are not reached. A missing member throws instead of returning null.
+///     Lookups cover public and non-public instance and static members of the given type and its base types
+///     (including private members of base types). A missing member throws instead of returning null.
 /// </summary>
 [PublicAPI]
 public static class ReflectionWrapper
@@ -73,7 +73,13 @@ public static class ReflectionWrapper
         return FieldCache.GetOrAdd((type, fieldName), key =>
         {
             var (t, f) = key;
-            return t.GetField(f, Flags) ?? throw new MissingFieldException(t.FullName, f);
+            for (var current = t; current != null; current = current.BaseType)
+            {
+                var field = current.GetField(f, Flags | BindingFlags.DeclaredOnly);
+                if (field != null) return field;
+            }
+
+            throw new MissingFieldException(t.FullName, f);
         });
     }
 
@@ -96,7 +102,13 @@ public static class ReflectionWrapper
         return PropertyCache.GetOrAdd((type, propertyName), key =>
         {
             var (t, p) = key;
-            return t.GetProperty(p, Flags) ?? throw new MissingMemberException(t.FullName, p);
+            for (var current = t; current != null; current = current.BaseType)
+            {
+                var property = current.GetProperty(p, Flags | BindingFlags.DeclaredOnly);
+                if (property != null) return property;
+            }
+
+            throw new MissingMemberException(t.FullName, p);
         });
     }
 
@@ -117,8 +129,16 @@ public static class ReflectionWrapper
         if (string.IsNullOrEmpty(methodName))
             throw new ArgumentException("Method name cannot be empty.", nameof(methodName));
         return MethodCache.GetOrAdd(MethodKey(type, methodName, parameterTypes), _ =>
-            type.GetMethod(methodName, Flags, null, parameterTypes, null) ??
-            throw new MissingMethodException(type.FullName, methodName));
+        {
+            for (var current = type; current != null; current = current.BaseType)
+            {
+                var method = current.GetMethod(methodName, Flags | BindingFlags.DeclaredOnly, null,
+                    parameterTypes, null);
+                if (method != null) return method;
+            }
+
+            throw new MissingMethodException(type.FullName, methodName);
+        });
     }
 
     // The parameter types take part in the cache key structurally; keying on the Type[] instance would make every
@@ -184,6 +204,29 @@ public static class ReflectionWrapper
 
             return lambda.Compile();
         });
+    }
+
+    /// <summary>
+    ///     Compiles a delegate for a method and returns <c>null</c> instead of throwing when the type is missing or
+    ///     no overload matches the exact parameter types. The delegate is cached the same way as <see cref="GetDelegate{TDelegate}" />.
+    /// </summary>
+    /// <param name="type">Type declaring the method; <see langword="null" /> yields <c>null</c>.</param>
+    /// <param name="methodName">Method name; must not be null or empty.</param>
+    /// <param name="parameterTypes">Exact parameter types, empty for a parameterless method.</param>
+    /// <typeparam name="TDelegate">Delegate type whose signature matches the method.</typeparam>
+    /// <returns>The cached delegate, or <see langword="null" /> when it cannot be bound.</returns>
+    public static TDelegate? TryGetDelegate<TDelegate>(Type? type, string methodName,
+        params Type[] parameterTypes) where TDelegate : Delegate
+    {
+        if (type == null) return null;
+        try
+        {
+            return GetDelegate<TDelegate>(type, methodName, parameterTypes);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>Builds and caches a getter delegate for a field.</summary>

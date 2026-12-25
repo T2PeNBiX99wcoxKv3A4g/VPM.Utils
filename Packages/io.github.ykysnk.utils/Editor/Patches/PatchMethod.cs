@@ -286,28 +286,22 @@ namespace io.github.ykysnk.utils.Editor.Patches
             Utils.Assert(condition, ThisType.Name, message, context);
 
         /// <summary>
-        ///     Resolves a method of the patch class by name. Results are cached in <see cref="PatchCore" />, and names
-        ///     that do not resolve are remembered so the failed reflection lookup happens only once.
+        ///     Resolves a method of the patch class by name only. Results and misses are cached by
+        ///     <see cref="ReflectionUtils.FindMethod(Type, string)" />.
         /// </summary>
         /// <param name="name">The method name to look for on the patch class; matching is by name only.</param>
         /// <returns>The method, or <see langword="null" /> when the patch class has no such method.</returns>
-        protected static MethodInfo? Method(string name)
-        {
-            var key = $"{ThisType.FullName}.{name}";
-            if (PatchCore.MethodCache.TryGetValue(key, out var cache))
-                return cache;
-            if (PatchCore.MissingMethods.Contains(key))
-                return null;
+        protected static MethodInfo? Method(string name) => ReflectionUtils.FindMethod(ThisType, name);
 
-            var method = ReflectionUtils.FindMethod(ThisType, name);
-            if (method == null)
-            {
-                PatchCore.MissingMethods.Add(key);
-                return null;
-            }
-
-            return PatchCore.MethodCache[key] = method;
-        }
+        /// <summary>
+        ///     Resolves a method of the patch class by name and exact parameter types. Results and misses are cached
+        ///     by <see cref="ReflectionUtils.FindMethod(Type, string, Type[])" />.
+        /// </summary>
+        /// <param name="name">The method name to look for on the patch class.</param>
+        /// <param name="parameterTypes">Exact parameter types; empty for a parameterless method.</param>
+        /// <returns>The matching method, or <see langword="null" /> when no overload matches.</returns>
+        protected static MethodInfo? Method(string name, params Type[] parameterTypes) =>
+            ReflectionUtils.FindMethod(ThisType, name, parameterTypes);
 
         internal void Patch(Harmony harmony)
         {
@@ -350,9 +344,20 @@ namespace io.github.ykysnk.utils.Editor.Patches
             }
             finally
             {
-                exception = Cleanup(exception, harmony, original);
+                Exception? cleanupException = null;
+                try
+                {
+                    exception = Cleanup(exception, harmony, original);
+                }
+                catch (Exception cleanupError)
+                {
+                    cleanupException = cleanupError;
+                }
+
                 if (exception != null)
                     LogError($"Failed to apply patch: {exception.Message}\n{exception.StackTrace}");
+                if (cleanupException != null)
+                    LogError($"Failed to clean up patch: {cleanupException.Message}\n{cleanupException.StackTrace}");
             }
         }
     }

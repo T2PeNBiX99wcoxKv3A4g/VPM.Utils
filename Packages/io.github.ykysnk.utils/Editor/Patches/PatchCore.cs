@@ -12,11 +12,6 @@ namespace io.github.ykysnk.utils.Editor.Patches
     [InitializeOnLoad]
     internal static class PatchCore
     {
-        internal static readonly Dictionary<string, MethodInfo> MethodCache = new();
-
-        /// <summary>Names that were already looked up and do not exist; avoids resolving them again on every load.</summary>
-        internal static readonly HashSet<string> MissingMethods = new();
-
         private static readonly HashSet<Assembly> PatchedAssemblies = new();
 
         static PatchCore()
@@ -26,36 +21,93 @@ namespace io.github.ykysnk.utils.Editor.Patches
 
             foreach (var loader in patchLoaders)
             {
-                if (!loader.Enabled) continue;
-
-                // One broken loader must not stop the others from loading.
-                Try.Run(() => Load(loader))
+                Try.Run(() =>
+                    {
+                        if (loader.Enabled) Load(loader);
+                    })
                     .OnFailure(e => Utils.LogError(nameof(PatchCore),
                         $"Failed to load patch loader ({loader.DisplayName}): {e.Message}\n{e.StackTrace}"));
             }
         }
 
-        private static IEnumerable<Type> PatchLoaderTypes => AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(x => x.GetCustomAttributes(typeof(ExportsPatchLoader), false)).Select(x =>
-                ((ExportsPatchLoader)x).Type).Where(x => typeof(IPatchLoader).IsAssignableFrom(x));
+        private static IEnumerable<Type> PatchLoaderTypes
+        {
+            get
+            {
+                var types = new HashSet<Type>();
+                var assemblies = AppDomain.CurrentDomain.GetAssemblies()
+                    .OrderBy(a => a.GetName().Name, StringComparer.Ordinal);
+                foreach (var assembly in assemblies)
+                {
+                    if (assembly.IsDynamic) continue;
+
+                    object[] attributes;
+                    try
+                    {
+                        attributes = assembly.GetCustomAttributes(typeof(ExportsPatchLoader), false);
+                    }
+                    catch (Exception e)
+                    {
+                        Utils.LogWarning(nameof(PatchCore),
+                            $"Could not inspect patch loader attributes in assembly '{assembly.GetName().Name}': {e.Message}");
+                        continue;
+                    }
+
+                    foreach (var attribute in attributes)
+                    {
+                        if (attribute is not ExportsPatchLoader export) continue;
+                        var type = export.Type;
+                        if (type == null || !typeof(IPatchLoader).IsAssignableFrom(type) || type.IsAbstract ||
+                            type.ContainsGenericParameters)
+                        {
+                            Utils.LogWarning(nameof(PatchCore),
+                                $"Ignoring ExportsPatchLoader for invalid type '{type}' in assembly '{assembly.GetName().Name}'.");
+                            continue;
+                        }
+
+                        types.Add(type);
+                    }
+                }
+
+                return types
+                    .OrderBy(t => t.FullName, StringComparer.Ordinal)
+                    .ThenBy(t => t.Assembly.GetName().Name, StringComparer.Ordinal);
+            }
+        }
 
         private static IEnumerable<IPatchLoader> PatchLoaders =>
-            PatchLoaderTypes.Select(ReflectionUtils.Instantiate<IPatchLoader>).Where(x => x != null)!;
+            PatchLoaderTypes.Select(ReflectionUtils.Instantiate<IPatchLoader>)
+                .Where(x => x != null)!;
 
         private static void Load(IPatchLoader loader)
         {
             var harmony = new Harmony(loader.QualifiedName);
             loader.ThisHarmony = harmony;
-            loader.Load(harmony);
-
-            // PatchAll applies every [HarmonyPatch] class of the assembly, so running it once per loader would
-            // apply the same patch several times when more than one loader lives in the same assembly.
             var assembly = loader.GetType().Assembly;
-            if (PatchedAssemblies.Add(assembly))
-                harmony.PatchAll(assembly);
+            var patchAssembly = !PatchedAssemblies.Contains(assembly);
+
+            try
+            {
+                loader.Load(harmony);
+
+                // PatchAll applies every [HarmonyPatch] class of the assembly, so running it once per loader would
+                // apply the same patch several times when more than one loader lives in the same assembly.
+                if (patchAssembly)
+                {
+                    harmony.PatchAll(assembly);
+                    PatchedAssemblies.Add(assembly);
+                }
+            }
+            catch
+            {
+                // A loader can fail after applying some patches; clean up before letting the caller log the failure.
+                Try.Run(() => loader.Unload(harmony));
+                Try.Run(() => harmony.UnpatchAll(loader.QualifiedName));
+                if (patchAssembly) PatchedAssemblies.Remove(assembly);
+                throw;
+            }
 
             AssemblyReloadEvents.beforeAssemblyReload += () => Unload(loader, harmony);
-
             Utils.Log(nameof(PatchCore), $"Loaded patch loader ({loader.DisplayName})");
         }
 

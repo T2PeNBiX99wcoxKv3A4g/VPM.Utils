@@ -95,6 +95,9 @@ public readonly struct FieldAccess
     /// <summary>Whether the field was found.</summary>
     public bool Exists => _field != null;
 
+    /// <summary>Whether the field can be read (exists and has a readable value).</summary>
+    public bool CanRead => _getter != null;
+
     /// <summary>Whether the field can be assigned (false for readonly and const fields).</summary>
     public bool CanWrite => _setter != null;
 
@@ -164,6 +167,9 @@ public readonly struct PropertyAccess
 
     /// <summary>Whether the property was found.</summary>
     public bool Exists => _property != null;
+
+    /// <summary>Whether the property can be read (exists and has a getter).</summary>
+    public bool CanRead => _getter != null;
 
     /// <summary>Whether the property can be assigned (false when it has no setter).</summary>
     public bool CanWrite => _setter != null;

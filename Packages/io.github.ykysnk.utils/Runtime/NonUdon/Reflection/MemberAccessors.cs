@@ -25,6 +25,7 @@ internal static class MemberAccessors
     private static readonly ConcurrentDictionary<PropertyInfo, Func<object, object?>?> PropertyGetters = new();
     private static readonly ConcurrentDictionary<PropertyInfo, Action<object, object?>?> PropertySetters = new();
     private static readonly ConcurrentDictionary<MethodInfo, Func<object?, object?[], object?>?> MethodInvokers = new();
+    private static readonly ConcurrentDictionary<ConstructorInfo, Func<object?[], object?>?> ConstructorInvokers = new();
 
     internal static FieldInfo? FindField(Type type, string name) =>
         Fields.GetOrAdd((type, name), key =>
@@ -68,6 +69,9 @@ internal static class MemberAccessors
 
     internal static Func<object?, object?[], object?>? GetMethodInvoker(MethodInfo method) =>
         MethodInvokers.GetOrAdd(method, BuildMethodInvoker);
+
+    internal static Func<object?[], object?>? GetConstructorInvoker(ConstructorInfo constructor) =>
+        ConstructorInvokers.GetOrAdd(constructor, BuildConstructorInvoker);
 
     internal static MissingFieldException MissingField(Type type, string name) =>
         new($"Field '{name}' was not found on '{type.FullName}'.");
@@ -274,6 +278,27 @@ internal static class MemberAccessors
         catch (Exception)
         {
             return method.Invoke;
+        }
+    }
+
+    private static Func<object?[], object?>? BuildConstructorInvoker(ConstructorInfo constructor)
+    {
+        try
+        {
+            var arguments = Expression.Parameter(typeof(object?[]), "arguments");
+            var parameters = constructor.GetParameters();
+            var callArguments = new Expression[parameters.Length];
+
+            for (var i = 0; i < parameters.Length; i++)
+                callArguments[i] = Expression.Convert(
+                    Expression.ArrayIndex(arguments, Expression.Constant(i)), parameters[i].ParameterType);
+
+            var body = Expression.Convert(Expression.New(constructor, callArguments), typeof(object));
+            return Expression.Lambda<Func<object?[], object?>>(body, arguments).Compile();
+        }
+        catch (Exception)
+        {
+            return arguments => constructor.Invoke(arguments);
         }
     }
 }

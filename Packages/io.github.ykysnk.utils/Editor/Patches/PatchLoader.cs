@@ -238,5 +238,19 @@ namespace io.github.ykysnk.utils.Editor.Patches
             patch.ThisHarmony = harmony;
             patch.Run(harmony);
         }
+
+        /// <summary>
+        ///     Removes every patch applied by this loader's Harmony instance, so the loader can re-run its patch
+        ///     groups with fresh settings.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        ///     The loader has no Harmony instance yet, i.e. it was used before <c>PatchCore</c> loaded it.
+        /// </exception>
+        protected void UnpatchAll()
+        {
+            var harmony = ThisHarmony ?? throw new InvalidOperationException(
+                $"Patch loader '{DisplayName}' was used before PatchCore assigned its Harmony instance.");
+            harmony.UnpatchAll(harmony.Id);
+        }
     }
 }
