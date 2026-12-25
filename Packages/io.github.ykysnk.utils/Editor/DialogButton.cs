@@ -20,7 +20,7 @@ namespace io.github.ykysnk.utils.Editor
         /// <param name="text">Caption shown on the button.</param>
         /// <param name="style">Visual weight of the button.</param>
         /// <param name="isCancel">
-        ///     When true, dismissing a modal dialog with Escape or the window close button chooses this button.
+        ///     When true, dismissing a button dialog with Escape or the window close button chooses this button.
         /// </param>
         public DialogButton([NotNull] string text, DialogButtonStyle style = DialogButtonStyle.Secondary,
             bool isCancel = false)

@@ -24,14 +24,23 @@ namespace io.github.ykysnk.utils.Editor
         private Action? _onCancel;
         private Action? _onOk;
         private int _waitTime;
-        private DialogButton[]? _modalButtons;
-        private int _modalCancelIndex = -1;
+        private DialogButton[]? _buttons;
+        private int _dismissButtonIndex = -1;
         private int _modalResult = -1;
+        private Action<int>? _onButtonResult;
 
         private void OnDestroy()
         {
-            // Closing without pressing Ok counts as a cancel, so the window's close button still reports a result.
+            // Closing without pressing a button still reports a result.
             if (_isClosed) return;
+            _isClosed = true;
+
+            if (_buttons != null)
+            {
+                _onButtonResult?.Invoke(_dismissButtonIndex);
+                return;
+            }
+
             _onCancel?.Invoke();
         }
 
@@ -45,9 +54,9 @@ namespace io.github.ykysnk.utils.Editor
             }
 
             var tree = DialogView.BuildFrame(this, uxml!, _content);
-            if (_modalButtons != null)
+            if (_buttons != null)
             {
-                BuildModalButtons(tree);
+                BuildCustomButtons(tree);
                 return;
             }
 
@@ -96,26 +105,24 @@ namespace io.github.ykysnk.utils.Editor
                 cancelButton.style.display = DisplayStyle.None;
         }
 
-        private void BuildModalButtons(VisualElement tree)
+        private void BuildCustomButtons(VisualElement tree)
         {
             var footer = DialogView.FindFooter(tree);
             if (footer != null)
-            {
-                DialogView.BuildButtons(footer, _modalButtons!, index =>
-                {
-                    _modalResult = index;
-                    _isClosed = true;
-                    Close();
-                });
-            }
+                DialogView.BuildButtons(footer, _buttons!, Choose);
 
-            if (_modalCancelIndex < 0) return;
-            DialogView.RegisterEscape(rootVisualElement, () =>
-            {
-                _modalResult = _modalCancelIndex;
-                _isClosed = true;
-                Close();
-            });
+            if (_dismissButtonIndex >= 0)
+                DialogView.RegisterEscape(rootVisualElement, () => Choose(_dismissButtonIndex));
+        }
+
+        private void Choose(int index)
+        {
+            if (_isClosed) return;
+            _isClosed = true;
+            var callback = _onButtonResult;
+            if (callback == null) _modalResult = index;
+            Close();
+            callback?.Invoke(index);
         }
 
         private static void CloseOpenDialog()
@@ -137,6 +144,15 @@ namespace io.github.ykysnk.utils.Editor
                 main.x + (main.width - size.x) * 0.5f,
                 main.y + (main.height - size.y) * 0.5f,
                 size.x, size.y);
+        }
+
+        private static void InitializeButtonDialog(CustomDialogWindow window, DialogContent content,
+            DialogButton[] buttons)
+        {
+            window._content = content;
+            window._buttons = buttons;
+            window._dismissButtonIndex = Array.FindIndex(buttons, button => button.IsCancel);
+            window._modalResult = window._dismissButtonIndex;
         }
 
         /// <summary>
@@ -172,6 +188,31 @@ namespace io.github.ykysnk.utils.Editor
         }
 
         /// <summary>
+        ///     Builds a non-modal button dialog and reports the chosen button index, or the cancel button index when the
+        ///     window is closed without pressing a button.
+        /// </summary>
+        internal static void ShowButtons(string title, DialogContent content, DialogButton[] buttons,
+            Action<int>? onResult)
+        {
+            if (buttons == null) throw new ArgumentNullException(nameof(buttons));
+            if (buttons.Length == 0)
+                throw new ArgumentException("A dialog needs at least one button.", nameof(buttons));
+
+            CloseOpenDialog();
+
+            var window = CreateInstance<CustomDialogWindow>();
+            _instance = window;
+            window.titleContent = EditorGUIUtils.IconContent(title, "unityeditor.inspectorwindow");
+            InitializeButtonDialog(window, content, buttons);
+            window._onButtonResult = onResult;
+
+            var size = content.Size;
+            ApplyContentSize(window, content);
+            window.ShowUtility();
+            window.position = CenteredPosition(size);
+        }
+
+        /// <summary>
         ///     Builds the dialog and shows it as a blocking modal window using Unity's native modal loop. The call
         ///     returns after the dialog closes with the chosen button index, or with the index of the button marked
         ///     <see cref="DialogButton.IsCancel" /> when dismissed with Escape or the window close button.
@@ -191,10 +232,7 @@ namespace io.github.ykysnk.utils.Editor
             var window = CreateInstance<CustomDialogWindow>();
             _instance = window;
             window.titleContent = EditorGUIUtils.IconContent(title, "unityeditor.inspectorwindow");
-            window._content = content;
-            window._modalButtons = buttons;
-            window._modalCancelIndex = Array.FindIndex(buttons, button => button.IsCancel);
-            window._modalResult = window._modalCancelIndex;
+            InitializeButtonDialog(window, content, buttons);
 
             var size = content.Size;
             ApplyContentSize(window, content);
