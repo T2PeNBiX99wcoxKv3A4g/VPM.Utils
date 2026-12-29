@@ -71,6 +71,28 @@ namespace io.github.ykysnk.utils.Editor.Patches
             }
         }
 
+        /// <summary>
+        ///     Resolves a patch method to the form Harmony keeps in its shared state. Harmony stores only the
+        ///     module and metadata token and calls <see cref="Module.ResolveMethod(int)" /> when reading it back;
+        ///     for a method declared on a constructed generic type or a closed generic method this resolves to the
+        ///     open generic definition. Targeted unpatch compares against that stored method, so it has to receive
+        ///     the resolved form as well.
+        /// </summary>
+        internal static MethodInfo? ToStoredPatchMethod(MethodInfo? patch)
+        {
+            if (patch == null) return null;
+            if (patch.DeclaringType?.IsGenericType != true && !patch.IsGenericMethod) return patch;
+
+            try
+            {
+                return patch.Module.ResolveMethod(patch.MetadataToken) as MethodInfo ?? patch;
+            }
+            catch (Exception)
+            {
+                return patch;
+            }
+        }
+
         private static IEnumerable<Type> PatchLoaderTypes
         {
             get

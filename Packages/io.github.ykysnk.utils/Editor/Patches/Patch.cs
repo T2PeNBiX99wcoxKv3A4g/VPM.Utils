@@ -367,7 +367,7 @@ namespace io.github.ykysnk.utils.Editor.Patches
             if (patch == null) return;
             try
             {
-                harmony.Unpatch(original, patch);
+                harmony.Unpatch(original, PatchCore.ToStoredPatchMethod(patch));
             }
             catch (Exception exception)
             {

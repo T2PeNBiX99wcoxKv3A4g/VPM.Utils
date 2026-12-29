@@ -341,7 +341,12 @@ namespace io.github.ykysnk.utils.Editor.Patches
                     postfix == null ? null : new HarmonyMethod(postfix, Priority, Before, After, Debug),
                     transpiler == null ? null : new HarmonyMethod(transpiler, Priority, Before, After, Debug),
                     finalizer == null ? null : new HarmonyMethod(finalizer, Priority, Before, After, Debug));
-                _lastAppliedPatch = new AppliedHarmonyPatch(original, prefix, postfix, transpiler, finalizer);
+                _lastAppliedPatch = new AppliedHarmonyPatch(
+                    original,
+                    PatchCore.ToStoredPatchMethod(prefix),
+                    PatchCore.ToStoredPatchMethod(postfix),
+                    PatchCore.ToStoredPatchMethod(transpiler),
+                    PatchCore.ToStoredPatchMethod(finalizer));
             }
             catch (Exception ex)
             {
