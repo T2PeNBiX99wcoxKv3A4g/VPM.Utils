@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.16.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.16.0..1.16.1) - 2026-12-29
+
+### 🐛 Bug Fixes
+
+- Resolve stored patch methods for unpatching - ([8f629e9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/8f629e9935937616de0205766eabcf44f885cee0))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.16.1 - ([1b541c3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/1b541c3304ffbe1b2743d3d5f6854b90c4aa7807))
+- Update project manifest dependencies - ([f4543ba](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/f4543ba6dbc4df5287603729458557a27246eed6))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e07c31b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/e07c31ba3a8ce8f1bba7d389b08f7be85a52ffbc))
+
+
 ## [1.16.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.15.0..1.16.0) - 2026-12-25
 
 ### ⛰️  Features
