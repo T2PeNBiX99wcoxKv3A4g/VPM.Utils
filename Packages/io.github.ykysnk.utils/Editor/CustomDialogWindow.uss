@@ -16,15 +16,14 @@
 
 /* ---------- message ---------- */
 
-/* A message is the whole body of the default dialog, so it gets a block of its own instead of floating
-   in the middle of the window. The accent bar is the only colour in an otherwise grey dialog. */
-.dialog-message {
+.dialog-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     margin: 0;
-    padding: 12px 14px;
-    font-size: 12px;
-    white-space: normal;
-    flex-wrap: wrap;
     background-color: rgba(128, 128, 128, 0.10);
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.22);
     border-left-width: 3px;
     border-left-color: rgb(76, 141, 255);
     border-top-left-radius: 4px;
@@ -33,14 +32,49 @@
     border-bottom-right-radius: 6px;
 }
 
-.dialog-scroll {
-    flex-grow: 1;
-    min-height: 0;
-    margin: 0;
+.dialog-scroll .unity-scroll-view__content-container {
+    padding: 0;
 }
 
-.dialog-scroll .unity-scroll-view__content-container {
-    padding-right: 2px;
+.dialog-message {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 12px;
+    white-space: normal;
+    flex-wrap: wrap;
+}
+
+.dialog-scroll .unity-scroller__low-button,
+.dialog-scroll .unity-scroller__high-button {
+    display: none;
+}
+
+.dialog-scroll .unity-scroller--vertical {
+    width: 14px;
+    margin: 4px 3px 4px 1px;
+    background-color: rgba(128, 128, 128, 0.08);
+    border-radius: 4px;
+}
+
+.dialog-scroll .unity-base-slider__tracker {
+    background-color: rgba(128, 128, 128, 0.16);
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.dialog-scroll .unity-base-slider__dragger {
+    background-image: none;
+    background-color: rgba(156, 156, 156, 0.72);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.dialog-scroll .unity-base-slider__dragger:hover {
+    background-color: rgba(190, 190, 190, 0.86);
+}
+
+.dialog-scroll .unity-base-slider__dragger:active {
+    background-color: rgba(156, 156, 156, 0.96);
 }
 
 /* ---------- footer ---------- */
