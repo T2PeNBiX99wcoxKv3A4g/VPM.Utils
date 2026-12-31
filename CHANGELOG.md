@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.16.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.16.1..1.16.2) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- Split long dialog messages to avoid vertex limits - ([3ae796e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/3ae796e71cd1fb438aeff36c4e0b32495739382f))
+
+### 🎨 Styling
+
+- Make dialog scrolling clearer and size long messages - ([0393a05](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/0393a05e147a28e52a2a2171a77d00b8c29e5736))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.16.2 - ([68fe9b2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/68fe9b226d9b672223e13f09735a532fa08bba47))
+- Sync project package manifests - ([071ae83](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/071ae833af88e32342d94dabcddc31b7b7d67ee1))
+- Update project manifest and settings - ([e68ac19](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/e68ac1997d8caa1f8ed816284f6283d47a65c36e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([b2f7232](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/commit/b2f72320c176ab5a918e4bde97f1a34ada252dd8))
+
+
 ## [1.16.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils/compare/1.16.0..1.16.1) - 2026-12-29
 
 ### 🐛 Bug Fixes
