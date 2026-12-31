@@ -39,9 +39,16 @@
 .dialog-message {
     margin: 0;
     padding: 12px 14px;
+    flex-shrink: 0;
+}
+
+.dialog-message__text {
+    margin: 0;
+    padding: 0;
     font-size: 12px;
     white-space: normal;
     flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
 .dialog-scroll .unity-scroller__low-button,

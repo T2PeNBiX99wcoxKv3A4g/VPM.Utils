@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -70,15 +72,64 @@ namespace io.github.ykysnk.utils.Editor
             };
             scroll.AddToClassList("dialog-scroll");
 
-            var label = new Label(_message ?? string.Empty)
+            var message = new VisualElement { name = "message" };
+            message.AddToClassList("dialog-message");
+            foreach (var chunk in SplitMessage(_message ?? string.Empty))
             {
-                name = "message",
-                parseEscapeSequences = true
-            };
-            label.AddToClassList("dialog-message");
+                var label = new Label(chunk)
+                {
+                    parseEscapeSequences = true
+                };
+                label.AddToClassList("dialog-message__text");
+                message.Add(label);
+            }
 
-            scroll.Add(label);
+            scroll.Add(message);
             return scroll;
+        }
+
+        private static IEnumerable<string> SplitMessage(string message)
+        {
+            const int maxChars = 6000;
+            var normalized = message.Replace("\r\n", "\n").Replace('\r', '\n');
+            var lines = normalized.Split('\n');
+            var chunks = new List<string>();
+            var current = new StringBuilder();
+            var hasLine = false;
+
+            void Flush()
+            {
+                if (!hasLine) return;
+                chunks.Add(current.ToString());
+                current.Clear();
+                hasLine = false;
+            }
+
+            foreach (var line in lines)
+            {
+                if (line.Length > maxChars)
+                {
+                    Flush();
+                    for (var offset = 0; offset < line.Length; offset += maxChars)
+                    {
+                        var length = Mathf.Min(maxChars, line.Length - offset);
+                        if (length > 1 && offset + length < line.Length &&
+                            char.IsHighSurrogate(line[offset + length - 1])) length--;
+                        chunks.Add(line.Substring(offset, length));
+                    }
+
+                    continue;
+                }
+
+                if (hasLine && current.Length + 1 + line.Length > maxChars) Flush();
+                if (hasLine) current.Append('\n');
+                current.Append(line);
+                hasLine = true;
+            }
+
+            Flush();
+            if (chunks.Count == 0) chunks.Add(string.Empty);
+            return chunks;
         }
     }
 }
